@@ -25,10 +25,10 @@ function onInstall(e) {
  */
 function onOpen() {
   SpreadsheetApp.getUi()
-    .createAddonMenu('MailMingle')
+    .createAddonMenu()
     .addItem('Open MailMingle', 'openSidebar')
     .addSeparator()
-    .addItem('Import Gmail Threads', 'importGmailThreads')
+    .addItem('Import Gmail Threads', 'importGmailThreadsFromMenu')
     .addItem('Update Pipeline', 'updatePipeline')
     .addItem('Send Follow-up', 'sendFollowUp')
     .addSeparator()
@@ -72,6 +72,15 @@ function showHelp() {
 function setupCRMSystem() {
   try {
     const spreadsheet = SpreadsheetApp.getActiveSpreadsheet();
+
+    // The Sales Pipeline sheet is rebuilt from CRM Contacts by
+    // updatePipelineVisualization(), so it is not listed here.
+    const confirmation = confirmDestructiveSetup_(spreadsheet, [
+      CONFIG.CONTACTS_SHEET, CONFIG.TEMPLATES_SHEET, CONFIG.REMINDERS_SHEET
+    ]);
+    if (!confirmation.proceed) {
+      return { success: false, cancelled: true, error: confirmation.message, message: confirmation.message };
+    }
 
     // Setup all required sheets
     setupContactsSheet(spreadsheet);
@@ -227,55 +236,167 @@ function setupRemindersSheet(spreadsheet) {
 }
 
 /**
- * Imports Gmail threads with CRM label
+ * Menu entry: confirms, then runs the Gmail import and reports the real result
+ */
+function importGmailThreadsFromMenu() {
+  const ui = SpreadsheetApp.getUi();
+
+  const answer = ui.alert('Import Gmail Threads',
+    `This searches Gmail for threads labelled "${CONFIG.CRM_LABEL}" and adds the ` +
+    'people who wrote to you as new contacts.\n\n' +
+    'Existing contacts are never overwritten. Continue?',
+    ui.ButtonSet.YES_NO);
+
+  if (answer !== ui.Button.YES) {
+    return { success: false, message: 'Import cancelled' };
+  }
+
+  const result = importGmailThreads();
+
+  if (result.success) {
+    ui.alert('Import Complete',
+      `${result.imported} new contact(s) imported from ${result.threadsScanned} labelled thread(s).` +
+      (result.skipped ? `\n${result.skipped} sender(s) were already in the CRM.` : ''),
+      ui.ButtonSet.OK);
+  } else {
+    ui.alert('Import Error', result.error || 'Import failed.', ui.ButtonSet.OK);
+  }
+
+  return result;
+}
+
+/**
+ * Imports contacts from Gmail threads carrying the CRM label.
+ * Reads Gmail for real; only senders not already in the sheet are added.
  */
 function importGmailThreads() {
   try {
-    // Note: In a real implementation, you would use Gmail.Users.Threads.list
-    // For this demo, we'll simulate the import process
+    const spreadsheet = SpreadsheetApp.getActiveSpreadsheet();
+    const contactsSheet = spreadsheet.getSheetByName(CONFIG.CONTACTS_SHEET);
 
-    const ui = SpreadsheetApp.getUi();
-    const result = ui.alert('Import Gmail Threads',
-      'This will import email threads labeled with "CRM" from Gmail.\n\n' +
-      'Note: This is a demo version. In the full implementation, it would:\n' +
-      '• Connect to Gmail API\n' +
-      '• Find threads with "CRM" label\n' +
-      '• Extract contact information\n' +
-      '• Add new contacts to the CRM\n\n' +
-      'Continue with demo import?',
-      ui.ButtonSet.YES_NO);
-
-    if (result === ui.Button.YES) {
-      // Simulate adding new contacts from Gmail
-      const spreadsheet = SpreadsheetApp.getActiveSpreadsheet();
-      const contactsSheet = spreadsheet.getSheetByName(CONFIG.CONTACTS_SHEET);
-
-      const newContacts = [
-        [generateContactId(), 'Mike Wilson', 'mike@example.com', 'Wilson Consulting', '555-0789', 'Lead',
-         new Date(), 'Inquiry about consultation services', 'thread123', 'Imported from Gmail',
-         'Gmail', 30000, 'Initial contact', new Date()]
-      ];
-
-      contactsSheet.getRange(contactsSheet.getLastRow() + 1, 1, newContacts.length, 14).setValues(newContacts);
-
-      ui.alert('Import Complete', '1 new contact imported from Gmail threads.', ui.ButtonSet.OK);
-      return { success: true, imported: newContacts.length };
+    if (!contactsSheet) {
+      return { success: false, error: 'Contacts sheet not found. Run "Setup CRM System" first.' };
     }
 
-    return { success: false, message: 'Import cancelled' };
+    const label = GmailApp.getUserLabelByName(CONFIG.CRM_LABEL);
+    if (!label) {
+      return {
+        success: false,
+        error: `No Gmail label named "${CONFIG.CRM_LABEL}" was found. ` +
+               'Create it in Gmail and apply it to the conversations you want to import.'
+      };
+    }
+
+    const threads = label.getThreads(0, 100);
+    if (threads.length === 0) {
+      return { success: true, imported: 0, skipped: 0, threadsScanned: 0 };
+    }
+
+    // Existing addresses, read once.
+    const data = contactsSheet.getDataRange().getValues();
+    const headers = data[0];
+    const emailCol = headers.indexOf('Email');
+    const known = {};
+    for (let i = 1; i < data.length; i++) {
+      const existing = String(data[i][emailCol] || '').trim().toLowerCase();
+      if (existing) known[existing] = true;
+    }
+
+    let ownAddress = '';
+    try {
+      ownAddress = String(Session.getActiveUser().getEmail() || '').toLowerCase();
+    } catch (e) {
+      ownAddress = '';
+    }
+
+    const now = new Date();
+    const rows = [];
+    let skipped = 0;
+
+    threads.forEach(thread => {
+      const messages = thread.getMessages();
+      for (let m = 0; m < messages.length; m++) {
+        const sender = parseSender_(messages[m].getFrom());
+        if (!sender.email || sender.email === ownAddress) continue;
+
+        if (known[sender.email]) {
+          skipped++;
+          continue;
+        }
+        known[sender.email] = true;
+
+        rows.push(buildContactRow_(headers, {
+          'Contact ID': generateContactId(),
+          'Name': sender.name || sender.email,
+          'Email': sender.email,
+          'Company': companyFromEmail_(sender.email),
+          'Phone': '',
+          'Pipeline Stage': CONFIG.PIPELINE_STAGES[0],
+          'Last Contact Date': messages[m].getDate(),
+          'Last Email Subject': thread.getFirstMessageSubject(),
+          'Thread ID': thread.getId(),
+          'Notes': '',
+          'Lead Source': 'Gmail',
+          'Deal Value': '',
+          'Next Action': '',
+          'Created Date': now
+        }));
+      }
+    });
+
+    if (rows.length > 0) {
+      contactsSheet
+        .getRange(contactsSheet.getLastRow() + 1, 1, rows.length, headers.length)
+        .setValues(rows);
+    }
+
+    return {
+      success: true,
+      imported: rows.length,
+      skipped: skipped,
+      threadsScanned: threads.length
+    };
 
   } catch (error) {
-    SpreadsheetApp.getUi().alert('Import Error', error.toString(), SpreadsheetApp.getUi().ButtonSet.OK);
     return { success: false, error: error.toString() };
   }
+}
+
+/**
+ * Splits a Gmail "From" header into display name and address
+ */
+function parseSender_(from) {
+  const text = String(from || '').trim();
+  const match = /^\s*(?:"?([^"<]*?)"?\s*)?<([^>]+)>\s*$/.exec(text);
+
+  if (match) {
+    return { name: (match[1] || '').trim(), email: match[2].trim().toLowerCase() };
+  }
+  return { name: '', email: text.toLowerCase() };
+}
+
+/**
+ * Best-effort company guess from an address domain (blank for free mail hosts)
+ */
+function companyFromEmail_(email) {
+  const domain = String(email).split('@')[1] || '';
+  const generic = ['gmail.com', 'googlemail.com', 'yahoo.com', 'outlook.com', 'hotmail.com', 'live.com', 'icloud.com', 'aol.com', 'proton.me', 'protonmail.com'];
+  if (!domain || generic.indexOf(domain) !== -1) return '';
+  return domain;
+}
+
+/**
+ * Maps a value object onto the contacts sheet's header order
+ */
+function buildContactRow_(headers, values) {
+  return headers.map(header => (header in values ? values[header] : ''));
 }
 
 /**
  * Generates a unique contact ID
  */
 function generateContactId() {
-  const timestamp = new Date().getTime().toString().slice(-6);
-  return `CON${timestamp}`;
+  return nextRecordId_('CON', CONFIG.CONTACTS_SHEET, 6);
 }
 
 /**
@@ -640,6 +761,101 @@ function sendFollowUp() {
     'Use the MailMingle sidebar to send personalized follow-up emails to your contacts.\n\n' +
     'Click "Open MailMingle" to get started.',
     ui.ButtonSet.OK);
+}
+
+/**
+ * Returns the next sequential record ID for a sheet.
+ * Takes the highest suffix already present in the sheet's ID column and the
+ * highest ever issued (persisted in document properties), then adds one — so
+ * an ID is never reused, even after rows are deleted or when a Gmail import
+ * creates several contacts in the same millisecond.
+ */
+function nextRecordId_(prefix, sheetName, padding) {
+  let max = 0;
+
+  try {
+    const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(sheetName);
+    if (sheet && sheet.getLastRow() > 1) {
+      const values = sheet.getRange(2, 1, sheet.getLastRow() - 1, 1).getValues();
+      for (let i = 0; i < values.length; i++) {
+        const id = String(values[i][0] || '');
+        if (id.indexOf(prefix) === 0) {
+          const n = parseInt(id.substring(prefix.length), 10);
+          if (!isNaN(n) && n > max) max = n;
+        }
+      }
+    }
+  } catch (e) {
+    // Sheet unavailable (e.g. trigger context); the counter alone still holds.
+  }
+
+  const props = PropertiesService.getDocumentProperties();
+  const key = 'MAILMINGLE_SEQ_' + prefix;
+  const issued = parseInt(props.getProperty(key) || '0', 10);
+  if (!isNaN(issued) && issued > max) max = issued;
+
+  const next = max + 1;
+  props.setProperty(key, String(next));
+
+  return prefix + String(next).padStart(padding, '0');
+}
+
+/**
+ * Returns the spreadsheet UI, or null when there is no UI context
+ * (installable triggers, API executions). Callers must treat null as
+ * "cannot ask the user".
+ */
+function getUiSafe_() {
+  try {
+    return SpreadsheetApp.getUi();
+  } catch (e) {
+    return null;
+  }
+}
+
+/**
+ * Guards setup routines that rebuild sheets from scratch.
+ * Returns { proceed: boolean, message: string }. Setup is silent on first
+ * run (nothing to lose). When sheets already hold data the user must
+ * confirm; without a UI context we never destroy data.
+ */
+function confirmDestructiveSetup_(spreadsheet, sheetNames) {
+  const populated = [];
+
+  sheetNames.forEach(function(name) {
+    const sheet = spreadsheet.getSheetByName(name);
+    if (!sheet) return;
+    const rows = sheet.getLastRow() - 1;
+    if (rows > 0) {
+      populated.push('• ' + name + ' — ' + rows + ' row' + (rows === 1 ? '' : 's'));
+    }
+  });
+
+  if (populated.length === 0) {
+    return { proceed: true, message: '' };
+  }
+
+  const ui = getUiSafe_();
+  if (!ui) {
+    return {
+      proceed: false,
+      message: 'Setup aborted: existing data was found and there is no UI ' +
+        'available to confirm erasing it. Run Setup from the MailMingle menu.'
+    };
+  }
+
+  const response = ui.alert('Existing data will be erased',
+    'Setup rebuilds these sheets from scratch. The following data will be ' +
+    'permanently erased and replaced with sample rows:\n\n' +
+    populated.join('\n') +
+    '\n\nThis cannot be undone. Continue?',
+    ui.ButtonSet.YES_NO);
+
+  if (response !== ui.Button.YES) {
+    return { proceed: false, message: 'Setup cancelled. No data was changed.' };
+  }
+
+  return { proceed: true, message: '' };
 }
 
 /**

@@ -6,6 +6,22 @@
 
 This Google Sheets add-on provides a simple, yet effective, Customer Relationship Management (CRM) solution for small businesses and individuals who manage their client interactions primarily through Gmail. The add-on allows users to easily import contacts and conversations from Gmail into a Google Sheet, track the status of each interaction, and manage their sales pipeline without leaving the Google Workspace ecosystem.
 
+## 1a. Current implementation status
+
+Sections 2 onward describe the intended product. This is what the code in this folder actually does today.
+
+**Working**
+
+*   **Gmail import is real.** `importGmailThreads` looks up the Gmail label named `CRM`, reads up to 100 labelled threads, extracts each sender's display name and address from the real `From` headers, skips your own address and anyone already in the sheet, and appends the new contacts in a single write. Nothing is invented: if the label does not exist, or no threads carry it, the add-on says so and adds nothing. Company is inferred from the sender's domain (blank for free mail hosts); phone, deal value and notes are left empty rather than filled with placeholder data.
+*   Contact list, pipeline stage updates, email templates, and follow-up sending via `GmailApp`.
+
+**Not implemented**
+
+*   Drag-and-drop Kanban pipeline — the `Sales Pipeline` sheet is a static snapshot, and stages are changed from the contact list.
+*   Reminder email notifications: reminders are stored in the `Follow-up Reminders` sheet but nothing sends them.
+
+**Scopes** (`appsscript.json`): `spreadsheets.currentonly`, `script.container.ui`, `gmail.send` (follow-ups), `gmail.readonly` (thread import), `userinfo.email` (so the import can skip your own messages).
+
 ## 2. Core Features
 
 *   **Gmail Import:**

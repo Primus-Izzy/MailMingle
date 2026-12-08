@@ -253,21 +253,21 @@
             </div>
 
             <div class="form-group">
-                <label>Contact:</label>
+                <label for="followUpContact">Contact:</label>
                 <select id="followUpContact">
                     <option value="">Select contact...</option>
                 </select>
             </div>
 
             <div class="form-group">
-                <label>Email Template:</label>
+                <label for="emailTemplate">Email Template:</label>
                 <select id="emailTemplate" onchange="loadTemplate()">
                     <option value="">Custom email...</option>
                 </select>
             </div>
 
             <div class="form-group">
-                <label>Message:</label>
+                <label for="followUpMessage">Message:</label>
                 <textarea id="followUpMessage" rows="6" placeholder="Hi {{CONTACT_NAME}},
 
 I wanted to follow up on our recent conversation...
@@ -284,6 +284,8 @@ Best regards,
     <script>
         let contacts = [];
         let templates = [];
+
+        function escapeHtml(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function(c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
 
         // Initialize the sidebar
         document.addEventListener('DOMContentLoaded', function() {
@@ -341,14 +343,14 @@ Best regards,
                 html += `
                     <div class="contact-item">
                         <div class="contact-header">
-                            <span class="contact-name">${contact.Name}</span>
-                            <span class="stage-badge">${contact['Pipeline Stage']}</span>
+                            <span class="contact-name">${escapeHtml(contact.Name)}</span>
+                            <span class="stage-badge">${escapeHtml(contact['Pipeline Stage'])}</span>
                         </div>
-                        <div><strong>Company:</strong> ${contact.Company}</div>
-                        <div><strong>Email:</strong> ${contact.Email}</div>
-                        <div><strong>Deal Value:</strong> $${contact['Deal Value'] ? contact['Deal Value'].toLocaleString() : '0'}</div>
+                        <div><strong>Company:</strong> ${escapeHtml(contact.Company)}</div>
+                        <div><strong>Email:</strong> ${escapeHtml(contact.Email)}</div>
+                        <div><strong>Deal Value:</strong> $${escapeHtml(contact['Deal Value'] ? contact['Deal Value'].toLocaleString() : '0')}</div>
                         <div style="margin-top: 8px;">
-                            <select onchange="updateStage('${contact['Contact ID']}', this.value)" style="width: 100%; padding: 4px;">
+                            <select onchange="updateStage(this.getAttribute('data-contact-id'), this.value)" data-contact-id="${escapeHtml(contact['Contact ID'])}" style="width: 100%; padding: 4px;">
                                 <option value="Lead" ${contact['Pipeline Stage'] === 'Lead' ? 'selected' : ''}>Lead</option>
                                 <option value="Contacted" ${contact['Pipeline Stage'] === 'Contacted' ? 'selected' : ''}>Contacted</option>
                                 <option value="Proposal Sent" ${contact['Pipeline Stage'] === 'Proposal Sent' ? 'selected' : ''}>Proposal Sent</option>
@@ -440,7 +442,8 @@ Best regards,
             google.script.run
                 .withSuccessHandler(function(result) {
                     if (result.success) {
-                        showSuccess('pipeline-tab', `Imported ${result.imported} new contacts from Gmail`);
+                        showSuccess('pipeline-tab', `Imported ${result.imported} new contact(s) from ${result.threadsScanned} labelled Gmail thread(s)` +
+                            (result.skipped ? `; ${result.skipped} already in the CRM` : ''));
                         loadContacts();
                         loadPipelineStats();
                     } else {
