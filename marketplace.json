@@ -1,0 +1,164 @@
+{
+  "name": "MailMingle",
+  "tagline": "Contacts, pipeline and follow-up emails in Google Sheets, from your Gmail",
+  "shortDescription": "Keep contacts and a sales pipeline in a spreadsheet, import contacts from labelled Gmail threads or CSV, and send personalized follow-ups and mail merges with reminders.",
+  "description": "MailMingle is a simple CRM that lives in a Google Sheets spreadsheet. Setup creates sheets for your contacts, a sales pipeline board, email templates and follow-up reminders, and never touches sheets that already exist.\n\nBring in contacts from Gmail: label the conversations you care about \"CRM\" and MailMingle adds the people who wrote to you as new contacts, with the date and subject of their latest message. You can also import a CSV file (for example a Google Contacts or Outlook export), pasted text or another sheet; MailMingle matches the columns, shows a preview with the number of new contacts, and skips contacts you already have and rows with invalid addresses. Add and edit contacts in the sidebar and move them through the stages from Lead to Closed Won or Closed Lost; the pipeline board and figures update as you go.\n\nWrite follow-up emails or start from a template, with merge fields such as {{FIRST_NAME}} or {{COMPANY_NAME}} and fallbacks like {{FIRST_NAME|there}}. Preview the email as the contact will see it, then send it to one contact or as a mail merge to everyone in a stage. MailMingle skips missing or invalid addresses, respects your daily email quota and never sends the same email twice to one address in a day. Every email is recorded in an Email Log sheet.\n\nPlan follow-ups with reminders, see what is due or overdue in the sidebar, and optionally get a daily email listing them.\n\nYour data stays in your spreadsheet. MailMingle reads Gmail only when you run Gmail import and only the threads with your CRM label, sends email only to the contacts you choose, and calls no outside services.",
+  "category": "Sales & CRM",
+  "features": [
+    "Contacts sheet with validation, duplicate detection and unique IDs that are never reused",
+    "Import contacts from Gmail threads labelled CRM (sender, latest message date and subject, thread ID)",
+    "Import contacts from CSV files, pasted text or another sheet, with column matching and preview",
+    "Sales pipeline with stage figures and a board sheet",
+    "Follow-up emails with templates, merge fields, fallbacks and a preview",
+    "Mail merge to every contact in a stage, with quota and address checks",
+    "Email Log of every email sent or failed",
+    "Reminders with overdue flags and an optional daily email",
+    "Settings for your name, company and currency"
+  ],
+  "howToUse": [
+    "Open a spreadsheet and choose Extensions > MailMingle > Setup CRM System.",
+    "Open MailMingle, go to Settings and enter your name and company.",
+    "In Gmail, label conversations CRM, then choose Extensions > MailMingle > Import Gmail Threads; or choose Import Contacts to import a CSV file or another sheet, or add contacts in the Contacts tab.",
+    "Use Send Follow-up to email one contact or every contact in a stage: pick a template, preview, then send.",
+    "Add reminders in the Reminders tab and check the pipeline figures in the Pipeline tab."
+  ],
+  "scopes": [
+    {
+      "scope": "https://www.googleapis.com/auth/spreadsheets.currentonly",
+      "why": "Reads and writes the MailMingle sheets (contacts, pipeline board, templates, reminders, email log) of the spreadsheet where the add-on is used, and reads another sheet of it when the user imports contacts from that sheet. No other spreadsheet is accessed."
+    },
+    {
+      "scope": "https://www.googleapis.com/auth/script.container.ui",
+      "why": "Shows the MailMingle menu, sidebar and dialogs inside Google Sheets."
+    },
+    {
+      "scope": "https://mail.google.com/",
+      "why": "Restricted scope, used only by Import Gmail Threads: finds the Gmail label CRM and reads the sender, date and subject of the messages in the threads that carry it (Apps Script's GmailApp can read labels and threads only with this scope). It runs only when the user starts the import, and MailMingle never sends, deletes, labels or modifies mail with it."
+    },
+    {
+      "scope": "https://www.googleapis.com/auth/script.send_mail",
+      "why": "Sends the follow-up emails the user writes to the contacts the user chooses, and the daily reminder email to the user, from the user's account with MailApp."
+    },
+    {
+      "scope": "https://www.googleapis.com/auth/script.scriptapp",
+      "why": "Creates and removes the daily trigger that sends the reminder email while the user has it turned on."
+    },
+    {
+      "scope": "https://www.googleapis.com/auth/userinfo.email",
+      "why": "Sends the daily reminder email to the user's own address."
+    }
+  ],
+  "dataUse": [
+    "MailMingle reads and writes only the spreadsheet in which it is used: the CRM Contacts, Sales Pipeline, Email Templates, Follow-up Reminders and Email Log sheets, and another sheet of it when the user imports contacts from that sheet.",
+    "When the user runs Import Gmail Threads, MailMingle reads the Gmail threads that carry the user's CRM label and copies each sender's name and address, the date of their latest message, the thread subject and the thread ID into the CRM Contacts sheet. Nothing else from the mailbox is read or stored, and it is never sent anywhere.",
+    "CSV files the user imports are read in the browser and sent only to the add-on's own Apps Script code, which writes the contacts into the spreadsheet.",
+    "Settings (the user's name, company, currency and whether the daily reminder email is on) are stored in the spreadsheet's document properties.",
+    "Emails are sent from the user's account through Google's Apps Script mail service, only to the contacts the user chooses; the daily reminder email goes only to the user.",
+    "No data leaves Google: the add-on calls no external services, loads no third-party scripts, fonts or trackers, and collects no analytics."
+  ],
+  "externalServices": [],
+  "keywords": [
+    "CRM",
+    "Gmail import",
+    "contacts",
+    "sales pipeline",
+    "mail merge",
+    "follow-up emails",
+    "email templates",
+    "CSV import",
+    "Google Contacts import",
+    "reminders",
+    "small business",
+    "freelancer",
+    "Google Sheets CRM"
+  ],
+  "screenshot": {
+    "open": "openSidebar",
+    "sheet": "CRM Contacts",
+    "setup": [
+      {
+        "fn": "saveSettings",
+        "args": [
+          {
+            "senderName": "Sam Owner",
+            "senderCompany": "Example Studio"
+          }
+        ]
+      },
+      {
+        "fn": "saveContact",
+        "args": [
+          {
+            "name": "Ana Silva (example)",
+            "email": "ana@example.com",
+            "company": "Acme Example Co",
+            "stage": "Lead",
+            "value": "12000",
+            "source": "Website"
+          }
+        ]
+      },
+      {
+        "fn": "saveContact",
+        "args": [
+          {
+            "name": "Ben Ode (example)",
+            "email": "ben@example.org",
+            "company": "Globex Example",
+            "stage": "Proposal Sent",
+            "value": "5000",
+            "source": "Referral"
+          }
+        ]
+      },
+      {
+        "fn": "saveContact",
+        "args": [
+          {
+            "name": "Chloe Martin (example)",
+            "email": "chloe@example.net",
+            "company": "Initech Example",
+            "stage": "Contacted",
+            "value": "3200",
+            "source": "Event"
+          }
+        ]
+      },
+      {
+        "fn": "saveContact",
+        "args": [
+          {
+            "name": "Dev Patel (example)",
+            "email": "dev@example.com",
+            "company": "Umbrella Example",
+            "stage": "Negotiating",
+            "value": "22000",
+            "source": "Referral"
+          }
+        ]
+      },
+      {
+        "fn": "saveContact",
+        "args": [
+          {
+            "name": "Eva Novak (example)",
+            "email": "eva@example.org",
+            "company": "Stark Example",
+            "stage": "Closed Won",
+            "value": "8000",
+            "source": "Website"
+          }
+        ]
+      },
+      {
+        "fn": "createReminder",
+        "args": [
+          "CON000002",
+          "2026-12-01",
+          "Call about the proposal",
+          ""
+        ]
+      }
+    ]
+  }
+}

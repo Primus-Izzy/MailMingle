@@ -2,522 +2,905 @@
 <html>
 <head>
     <base target="_top">
+    <meta charset="utf-8">
     <style>
-        body {
-            font-family: Arial, sans-serif;
-            margin: 0;
-            padding: 16px;
-            background-color: #f8f9fa;
-        }
-
-        .header {
-            text-align: center;
-            margin-bottom: 20px;
-            padding-bottom: 15px;
-            border-bottom: 1px solid #e0e0e0;
-        }
-
-        .header h2 {
-            color: #ff5722;
-            margin: 0;
-            font-size: 20px;
-        }
-
-        .tabs {
-            display: flex;
-            margin-bottom: 16px;
-            background: white;
-            border-radius: 8px;
-            overflow: hidden;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
-        }
-
-        .tab {
-            flex: 1;
-            padding: 12px 8px;
-            background: #f8f9fa;
-            border: none;
-            cursor: pointer;
-            font-size: 13px;
-        }
-
-        .tab.active {
-            background: #ff5722;
-            color: white;
-        }
-
-        .tab-content {
-            display: none;
-        }
-
-        .tab-content.active {
-            display: block;
-        }
-
-        .section {
-            background: white;
-            padding: 16px;
-            border-radius: 8px;
-            margin-bottom: 16px;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
-        }
-
-        .section-title {
-            font-weight: bold;
-            color: #ff5722;
-            margin-bottom: 12px;
-            font-size: 16px;
-            display: flex;
-            align-items: center;
-        }
-
-        .section-title .icon {
-            margin-right: 8px;
-        }
-
-        .contact-item {
-            padding: 12px;
-            border: 1px solid #e0e0e0;
-            border-radius: 6px;
-            margin-bottom: 8px;
-            background: #fafafa;
-        }
-
-        .contact-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 8px;
-        }
-
-        .contact-name {
-            font-weight: bold;
-            color: #ff5722;
-        }
-
-        .stage-badge {
-            padding: 2px 8px;
-            border-radius: 12px;
-            font-size: 11px;
-            font-weight: bold;
-            background: #e3f2fd;
-            color: #1976d2;
-        }
-
-        .stats-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 8px;
-            margin-bottom: 12px;
-        }
-
-        .stat-item {
-            text-align: center;
-            padding: 12px;
-            background: #f8f9fa;
-            border-radius: 4px;
-        }
-
-        .stat-number {
-            font-size: 18px;
-            font-weight: bold;
-            color: #ff5722;
-        }
-
-        .stat-label {
-            font-size: 11px;
-            color: #666;
-        }
-
-        .btn {
-            background: #ff5722;
-            color: white;
-            border: none;
-            padding: 10px 16px;
-            border-radius: 4px;
-            cursor: pointer;
-            font-size: 14px;
-            margin: 4px 2px;
-            width: 100%;
-        }
-
-        .btn:hover {
-            background: #e64a19;
-        }
-
-        .btn-small {
-            width: auto;
-            padding: 6px 12px;
-            font-size: 12px;
-        }
-
-        .form-group {
-            margin-bottom: 12px;
-        }
-
-        .form-group label {
-            display: block;
-            margin-bottom: 4px;
-            font-weight: bold;
-            font-size: 13px;
-        }
-
-        .form-group input, .form-group select, .form-group textarea {
-            width: 100%;
-            padding: 8px;
-            border: 1px solid #ddd;
-            border-radius: 4px;
-            font-size: 13px;
-            box-sizing: border-box;
-        }
-
-        .loading {
-            text-align: center;
-            padding: 20px;
-            color: #666;
-        }
-
-        .success {
-            color: #28a745;
-            font-size: 13px;
-            margin-top: 8px;
-        }
-
-        .error {
-            color: #dc3545;
-            font-size: 13px;
-            margin-top: 8px;
-        }
+        * { box-sizing: border-box; }
+        body { margin: 0; font-family: Arial, sans-serif; font-size: 13px; line-height: 1.45; color: #202124; background-color: #f8f9fa; }
+        .container { padding: 0 10px 72px; }
+        .tabs { position: sticky; top: 0; z-index: 2; display: flex; margin: 0 -10px 10px; padding: 0 2px; border-bottom: 1px solid #e0e0e0; background: #ffffff; }
+        .tab { flex: 1; padding: 10px 1px 8px; border: 0; border-bottom: 2px solid transparent; background: none; color: #5f6368; font: inherit; font-size: 12px; cursor: pointer; }
+        .tab.active { color: #e64a19; border-bottom-color: #ff5722; font-weight: bold; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        .section { margin-bottom: 10px; padding: 12px; border-radius: 8px; background: #ffffff; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1); scroll-margin-top: 50px; }
+        .section-title { margin: 0 0 8px; color: #e64a19; font-size: 14px; font-weight: bold; }
+        .form-group { margin-bottom: 8px; }
+        .form-group label, .label { display: block; margin-bottom: 3px; font-size: 12px; font-weight: bold; }
+        .form-group input, .form-group select, .form-group textarea, .input { width: 100%; padding: 6px 8px; border: 1px solid #dadce0; border-radius: 4px; background: #ffffff; font: inherit; font-size: 13px; }
+        textarea { min-height: 70px; resize: vertical; }
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        .form-row > * { min-width: 0; }
+        .hint { margin: 3px 0 0; color: #5f6368; font-size: 11px; }
+        .btn { display: inline-flex; align-items: center; justify-content: center; padding: 7px 12px; border: 1px solid transparent; border-radius: 4px; background: #ff5722; color: #ffffff; font: inherit; font-size: 13px; cursor: pointer; }
+        .btn:hover { background: #e64a19; }
+        .btn-secondary { border-color: #dadce0; background: #ffffff; color: #e64a19; }
+        .btn-secondary:hover { background: #fbe9e7; }
+        .btn-small { padding: 3px 8px; font-size: 12px; }
+        .btn-full { width: 100%; }
+        .btn:disabled { opacity: 0.6; cursor: default; }
+        .btn-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+        .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+        .stat-item { padding: 8px 6px; border-radius: 6px; background: #f8f9fa; text-align: center; }
+        .stat-number { color: #e64a19; font-size: 16px; font-weight: bold; overflow-wrap: anywhere; }
+        .stat-label { color: #5f6368; font-size: 11px; text-transform: uppercase; }
+        .line { display: flex; justify-content: space-between; gap: 8px; padding: 4px 0; border-bottom: 1px solid #f1f3f4; font-size: 12px; cursor: pointer; }
+        .line:last-child { border-bottom: 0; }
+        .contact-item { margin-bottom: 8px; padding: 8px 10px; border: 1px solid #e0e0e0; border-radius: 6px; background: #ffffff; }
+        .contact-header { display: flex; justify-content: space-between; gap: 6px; }
+        .contact-name { color: #e64a19; font-weight: bold; overflow-wrap: anywhere; cursor: pointer; text-decoration: underline; text-decoration-color: #ffccbc; }
+        .contact-value { font-weight: bold; white-space: nowrap; }
+        .contact-meta { color: #5f6368; font-size: 12px; overflow-wrap: anywhere; }
+        .contact-item select { width: 100%; margin-top: 6px; padding: 3px 4px; border: 1px solid #dadce0; border-radius: 4px; font: inherit; font-size: 12px; }
+        .badge { display: inline-block; padding: 0 6px; border-radius: 10px; background: #e3f2fd; color: #1976d2; font-size: 11px; line-height: 17px; }
+        .badge-danger { background: #fce8e6; color: #c5221f; }
+        .badge-warning { background: #fef7e0; color: #b06000; }
+        .preview-box { margin-top: 8px; padding: 8px; border: 1px dashed #dadce0; border-radius: 6px; background: #fafafa; font-size: 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
+        .map-table { width: 100%; border-collapse: collapse; font-size: 11px; }
+        .map-table td, .map-table th { padding: 2px 4px; border-bottom: 1px solid #f1f3f4; text-align: left; overflow-wrap: anywhere; }
+        .reminder { margin-bottom: 6px; padding: 6px 8px; border-left: 3px solid #1a73e8; border-radius: 0 4px 4px 0; background: #ffffff; }
+        .reminder.overdue { border-left-color: #d93025; }
+        .reminder.today { border-left-color: #f9ab00; }
+        .empty, .loading { padding: 12px 8px; color: #5f6368; font-size: 12px; text-align: center; }
+        .banner { margin-bottom: 10px; padding: 10px; border-radius: 6px; background: #fef7e0; color: #5f4200; font-size: 12px; }
+        .hidden { display: none !important; }
+        .toast { position: fixed; right: 8px; bottom: 8px; left: 8px; z-index: 10; padding: 8px 10px; border-radius: 6px; box-shadow: 0 2px 6px rgba(60, 64, 67, 0.3); font-size: 12px; overflow-wrap: anywhere; }
+        .toast.success { background: #e6f4ea; color: #137333; }
+        .toast.error { background: #fce8e6; color: #c5221f; }
+        .toast.info { background: #e8f0fe; color: #1967d2; }
     </style>
 </head>
 <body>
-    <div class="header">
-        <h2>🤝 MailMingle</h2>
-        <p style="margin: 8px 0 0 0; font-size: 13px; color: #666;">
-            CRM that lives in your inbox
-        </p>
-    </div>
+    <div class="container">
+        <div class="tabs" role="tablist">
+            <button type="button" class="tab" role="tab" data-tab="pipeline" onclick="showTab('pipeline')">Pipeline</button>
+            <button type="button" class="tab" role="tab" data-tab="contacts" onclick="showTab('contacts')">Contacts</button>
+            <button type="button" class="tab" role="tab" data-tab="email" onclick="showTab('email')">Email</button>
+            <button type="button" class="tab" role="tab" data-tab="reminders" onclick="showTab('reminders')">Reminders</button>
+            <button type="button" class="tab" role="tab" data-tab="settings" onclick="showTab('settings')">Settings</button>
+        </div>
 
-    <!-- Tabs -->
-    <div class="tabs">
-        <button class="tab active" onclick="showTab('pipeline')">Pipeline</button>
-        <button class="tab" onclick="showTab('contacts')">Contacts</button>
-        <button class="tab" onclick="showTab('follow-up')">Follow-up</button>
-    </div>
+        <div id="setup-banner" class="banner hidden">
+            MailMingle is not set up in this spreadsheet yet. Setup creates the CRM Contacts, Sales Pipeline, Email Templates and Follow-up Reminders sheets; existing sheets are kept.
+            <div class="btn-row"><button type="button" class="btn" id="setup-btn" onclick="setupCRM()">Set up MailMingle</button></div>
+        </div>
 
-    <!-- Pipeline Tab -->
-    <div id="pipeline-tab" class="tab-content active">
-        <div class="section">
-            <div class="section-title">
-                <span class="icon">📊</span>
-                Sales Pipeline Overview
-            </div>
-
-            <div class="stats-grid">
-                <div class="stat-item">
-                    <div class="stat-number" id="totalContacts">0</div>
-                    <div class="stat-label">Total Contacts</div>
+        <!-- Pipeline Tab -->
+        <div id="pipeline-tab" class="tab-content">
+            <div class="section">
+                <div class="section-title">Sales pipeline</div>
+                <div class="stats-grid">
+                    <div class="stat-item"><div class="stat-number" id="totalContacts">0</div><div class="stat-label">Contacts</div></div>
+                    <div class="stat-item"><div class="stat-number" id="openContacts">0</div><div class="stat-label">Open deals</div></div>
+                    <div class="stat-item"><div class="stat-number" id="pipelineValue">0</div><div class="stat-label">Pipeline value</div></div>
+                    <div class="stat-item"><div class="stat-number" id="wonValue">0</div><div class="stat-label">Won</div></div>
                 </div>
-                <div class="stat-item">
-                    <div class="stat-number" id="pipelineValue">$0</div>
-                    <div class="stat-label">Pipeline Value</div>
+                <p class="hint" style="margin-top: -4px;">Pipeline value is the total of open deals (not won or lost).</p>
+                <div id="stage-list"></div>
+                <div class="btn-row">
+                    <button type="button" class="btn btn-secondary btn-small" onclick="refreshBoard()">Update board sheet</button>
+                    <button type="button" class="btn btn-secondary btn-small" onclick="openImport()">Import contacts</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Contacts Tab -->
+        <div id="contacts-tab" class="tab-content">
+            <div class="btn-row" style="margin-top: 0; margin-bottom: 8px;">
+                <button type="button" class="btn" id="add-contact-btn" onclick="openContactForm()">+ Add contact</button>
+                <button type="button" class="btn btn-secondary" onclick="openImport()">Import</button>
+                <button type="button" class="btn btn-secondary" onclick="loadContacts()">Refresh</button>
+            </div>
+
+            <div id="contact-form" class="section hidden">
+                <div class="section-title" id="contact-form-title">New contact</div>
+                <div class="form-group"><label for="contact-name">Name</label><input type="text" id="contact-name"></div>
+                <div class="form-group"><label for="contact-email">Email</label><input type="email" id="contact-email"></div>
+                <div class="form-row form-group">
+                    <div><label for="contact-company">Company</label><input type="text" id="contact-company"></div>
+                    <div><label for="contact-phone">Phone</label><input type="tel" id="contact-phone"></div>
+                </div>
+                <div class="form-row form-group">
+                    <div><label for="contact-stage">Stage</label><select id="contact-stage"></select></div>
+                    <div><label for="contact-value" id="contact-value-label">Deal value</label><input type="number" id="contact-value" min="0" step="0.01"></div>
+                </div>
+                <div class="form-row form-group">
+                    <div><label for="contact-source">Lead source</label><input type="text" id="contact-source"></div>
+                    <div><label for="contact-next">Next action</label><input type="text" id="contact-next"></div>
+                </div>
+                <div class="form-group"><label for="contact-notes">Notes</label><textarea id="contact-notes"></textarea></div>
+                <div class="btn-row">
+                    <button type="button" class="btn" id="contact-save-btn" onclick="saveContact()">Save contact</button>
+                    <button type="button" class="btn btn-secondary" onclick="closeContactForm()">Close</button>
+                </div>
+                <div class="btn-row hidden" id="contact-actions">
+                    <button type="button" class="btn btn-secondary btn-small" onclick="emailEditedContact()">Email this contact</button>
+                    <button type="button" class="btn btn-secondary btn-small" onclick="remindEditedContact()">Add reminder</button>
                 </div>
             </div>
 
-            <button class="btn" onclick="importFromGmail()">Import from Gmail</button>
-            <button class="btn btn-small" onclick="setupCRM()">Setup CRM</button>
+            <div id="import-panel" class="section hidden">
+                <div class="section-title">Import contacts</div>
+                <div class="form-group">
+                    <label for="import-source">From</label>
+                    <select id="import-source">
+                        <option value="file">A CSV file</option>
+                        <option value="paste">Pasted CSV text</option>
+                        <option value="sheet">Another sheet in this spreadsheet</option>
+                        <option value="gmail">Gmail threads with a label</option>
+                    </select>
+                </div>
+                <div class="form-group" id="import-file-group"><input type="file" id="import-file" aria-label="CSV file to import" accept=".csv,.txt,text/csv"></div>
+                <div class="form-group hidden" id="import-paste-group"><textarea id="import-text" rows="5" placeholder="Name,Email,Company&#10;Ana Silva,ana@acme.example,Acme"></textarea></div>
+                <div class="form-group hidden" id="import-sheet-group"><select id="import-sheet" aria-label="Sheet to import from"></select></div>
+                <div class="form-group hidden" id="import-gmail-group">
+                    <p class="hint">Reads the Gmail threads you labelled &quot;CRM&quot; and adds the people who wrote to you as new contacts, with the date and subject of their latest message. Contacts already in your CRM are never changed. This is the only feature that reads your mailbox, and it runs only when you click the button.</p>
+                    <button type="button" class="btn btn-full" id="import-gmail-btn" onclick="runGmailImport()">Import from Gmail</button>
+                </div>
+                <p class="hint" id="import-csv-hint">For Google Contacts, use Export > Google CSV. The first row must hold the column names. Contacts whose email is already in your CRM are skipped.</p>
+                <div class="btn-row">
+                    <button type="button" class="btn btn-secondary" id="import-preview-btn" onclick="previewImport()">Preview</button>
+                    <button type="button" class="btn btn-secondary" onclick="closeImport()">Close</button>
+                </div>
+                <div id="import-preview" class="hidden">
+                    <div class="label" style="margin-top: 10px;">Columns</div>
+                    <div id="import-mapping"></div>
+                    <div class="label" style="margin-top: 8px;">First contacts</div>
+                    <div id="import-sample"></div>
+                    <div id="import-summary" class="hint"></div>
+                    <button type="button" class="btn btn-full" id="import-btn" onclick="runImport()" style="margin-top: 8px;">Import</button>
+                </div>
+            </div>
+
+            <div class="form-row form-group">
+                <input type="search" class="input" id="contact-search" placeholder="Search...">
+                <select class="input" id="contact-stage-filter" aria-label="Filter by stage"></select>
+            </div>
+            <div id="contactsContainer"><div class="loading">Loading contacts...</div></div>
+        </div>
+
+        <!-- Email Tab -->
+        <div id="email-tab" class="tab-content">
+            <div id="sender-warning" class="banner hidden">Set your name in the Settings tab: templates sign with {{YOUR_NAME}}.</div>
+            <div class="section">
+                <div class="section-title">Send a follow-up</div>
+                <div class="form-group">
+                    <label for="send-mode">Send to</label>
+                    <select id="send-mode">
+                        <option value="single">One contact</option>
+                        <option value="bulk">Every contact in a stage (mail merge)</option>
+                    </select>
+                </div>
+                <div class="form-group" id="single-group"><label for="followUpContact">Contact</label><select id="followUpContact"></select></div>
+                <div class="form-group hidden" id="bulk-group"><label for="bulk-stage">Stage</label><select id="bulk-stage"></select></div>
+                <div class="form-group">
+                    <label for="emailTemplate">Start from a template</label>
+                    <select id="emailTemplate"><option value="">(write your own)</option></select>
+                </div>
+                <div class="form-group"><label for="followUpSubject">Subject</label><input type="text" id="followUpSubject"></div>
+                <div class="form-group"><label for="followUpMessage">Message</label><textarea id="followUpMessage" rows="8"></textarea></div>
+                <p class="hint" id="merge-help">Merge fields: {{FIRST_NAME}} {{CONTACT_NAME}} {{COMPANY_NAME}} {{EMAIL}} {{PHONE}} {{STAGE}} {{DEAL_VALUE}} {{NEXT_ACTION}} {{YOUR_NAME}} {{YOUR_COMPANY}}. Fallback: {{FIRST_NAME|there}}.</p>
+                <div class="btn-row">
+                    <button type="button" class="btn btn-secondary" id="preview-email-btn" onclick="previewEmail()">Preview</button>
+                    <button type="button" class="btn" id="send-email-btn" onclick="sendEmail()">Send</button>
+                </div>
+                <div id="email-preview" class="preview-box hidden"></div>
+                <div class="form-row form-group" style="margin-top: 10px;">
+                    <input type="text" class="input" id="template-name" placeholder="Template name">
+                    <button type="button" class="btn btn-secondary" id="save-template-btn" onclick="saveTemplate()">Save as template</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Reminders Tab -->
+        <div id="reminders-tab" class="tab-content">
+            <div class="section">
+                <div class="section-title">New reminder</div>
+                <div class="form-group"><label for="reminder-contact">Contact (optional)</label><select id="reminder-contact"></select></div>
+                <div class="form-row form-group">
+                    <div><label for="reminder-date">Date</label><input type="date" id="reminder-date"></div>
+                    <div><label for="reminder-action">What to do</label><input type="text" id="reminder-action" placeholder="Call back"></div>
+                </div>
+                <div class="form-group"><label for="reminder-notes">Notes</label><input type="text" id="reminder-notes"></div>
+                <button type="button" class="btn btn-full" id="reminder-add-btn" onclick="addReminder()">Add reminder</button>
+            </div>
+            <div class="section">
+                <div class="section-title">Due and upcoming</div>
+                <div id="reminders-list"><div class="loading">Loading...</div></div>
+            </div>
+            <div class="section">
+                <div class="section-title">Daily email</div>
+                <div id="digest-status" class="hint">Loading...</div>
+                <button type="button" class="btn btn-secondary btn-small" id="digest-btn" onclick="toggleDigest()" style="margin-top: 6px;">Email me due reminders each morning</button>
+            </div>
+        </div>
+
+        <!-- Settings Tab -->
+        <div id="settings-tab" class="tab-content">
+            <div class="section">
+                <div class="section-title">Settings</div>
+                <div class="form-group"><label for="settings-name">Your name</label><input type="text" id="settings-name" placeholder="Used for {{YOUR_NAME}} and as the sender name"></div>
+                <div class="form-group"><label for="settings-company">Your company</label><input type="text" id="settings-company" placeholder="Used for {{YOUR_COMPANY}}"></div>
+                <div class="form-group"><label for="settings-currency">Currency</label><select id="settings-currency"></select></div>
+                <button type="button" class="btn btn-full" id="settings-save-btn" onclick="saveSettings()">Save settings</button>
+            </div>
         </div>
     </div>
 
-    <!-- Contacts Tab -->
-    <div id="contacts-tab" class="tab-content">
-        <div class="section">
-            <div class="section-title">
-                <span class="icon">👥</span>
-                Contact Management
-                <button class="btn btn-small" onclick="loadContacts()" style="margin-left: auto;">Refresh</button>
-            </div>
-
-            <div id="contactsContainer" class="loading">
-                Loading contacts...
-            </div>
-        </div>
-    </div>
-
-    <!-- Follow-up Tab -->
-    <div id="follow-up-tab" class="tab-content">
-        <div class="section">
-            <div class="section-title">
-                <span class="icon">📧</span>
-                Send Follow-up Email
-            </div>
-
-            <div class="form-group">
-                <label for="followUpContact">Contact:</label>
-                <select id="followUpContact">
-                    <option value="">Select contact...</option>
-                </select>
-            </div>
-
-            <div class="form-group">
-                <label for="emailTemplate">Email Template:</label>
-                <select id="emailTemplate" onchange="loadTemplate()">
-                    <option value="">Custom email...</option>
-                </select>
-            </div>
-
-            <div class="form-group">
-                <label for="followUpMessage">Message:</label>
-                <textarea id="followUpMessage" rows="6" placeholder="Hi {{CONTACT_NAME}},
-
-I wanted to follow up on our recent conversation...
-
-Best regards,
-{{YOUR_NAME}}"></textarea>
-            </div>
-
-            <button class="btn" onclick="sendFollowUp()">Send Follow-up</button>
-            <div id="followUpResult"></div>
-        </div>
-    </div>
+    <div id="status-message" class="toast hidden" role="status"></div>
 
     <script>
-        let contacts = [];
-        let templates = [];
+        var INITIAL_TAB = '<?= initialTab ?>';
+        var SHOW_IMPORT = '<?= showImport ?>' === 'yes';
+        var state = { setupDone: true, settings: null, stages: [], today: '', contacts: [], templates: [], editingId: '', importPreview: null, importText: '', messageTimer: null };
 
-        function escapeHtml(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function(c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+        function escapeHtml(value) {
+            return String(value === undefined || value === null ? '' : value)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
 
-        // Initialize the sidebar
-        document.addEventListener('DOMContentLoaded', function() {
-            loadContacts();
-            loadTemplates();
-            loadPipelineStats();
-        });
+        function el(id) {
+            return document.getElementById(id);
+        }
 
-        // Tab management
+        function money(amount) {
+            var s = state.settings || { currencySymbol: '$', currencyDecimals: 2 };
+            var value = Number(amount) || 0;
+            var parts = Math.abs(value).toFixed(s.currencyDecimals).split('.');
+            parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+            return (value < 0 ? '-' : '') + s.currencySymbol + parts.join('.');
+        }
+
+        function optionsHtml(values, selected, labels) {
+            return values.map(function (value, index) {
+                return '<option value="' + escapeHtml(value) + '"' + (value === selected ? ' selected' : '') + '>' + escapeHtml(labels ? labels[index] : value) + '</option>';
+            }).join('');
+        }
+
+        function showMessage(text, type) {
+            var box = el('status-message');
+            box.textContent = text;
+            box.className = 'toast ' + (type || 'info');
+            clearTimeout(state.messageTimer);
+            state.messageTimer = setTimeout(function () { box.className = 'toast hidden'; }, type === 'error' ? 10000 : 5000);
+        }
+
+        function setBusy(id, busy) {
+            if (el(id)) el(id).disabled = busy;
+        }
+
+        function failureHandler(buttonId) {
+            return function (error) {
+                if (buttonId) setBusy(buttonId, false);
+                showMessage(error && error.message ? error.message : String(error), 'error');
+            };
+        }
+
+        // ---------- tabs ----------
+
+        function activateTab(tabName) {
+            document.querySelectorAll('.tab').forEach(function (tab) {
+                var active = tab.getAttribute('data-tab') === tabName;
+                tab.classList.toggle('active', active);
+                tab.setAttribute('aria-selected', active ? 'true' : 'false');
+            });
+            document.querySelectorAll('.tab-content').forEach(function (content) {
+                content.classList.toggle('active', content.id === tabName + '-tab');
+            });
+        }
+
         function showTab(tabName) {
-            // Hide all tabs
-            const tabs = document.querySelectorAll('.tab-content');
-            tabs.forEach(tab => tab.classList.remove('active'));
-
-            const tabButtons = document.querySelectorAll('.tab');
-            tabButtons.forEach(btn => btn.classList.remove('active'));
-
-            // Show selected tab
-            document.getElementById(tabName + '-tab').classList.add('active');
-            event.target.classList.add('active');
-
-            if (tabName === 'contacts') {
-                loadContacts();
-            }
+            activateTab(tabName);
+            if (!state.settings) return;
+            if (tabName === 'pipeline') loadPipelineStats();
+            else if (tabName === 'contacts') loadContacts();
+            else if (tabName === 'email') { loadContacts(); loadTemplates(); }
+            else if (tabName === 'reminders') { loadContacts(); loadReminders(); }
+            else if (tabName === 'settings') fillSettings();
         }
 
-        // Load contacts
-        function loadContacts() {
-            document.getElementById('contactsContainer').innerHTML = '<div class="loading">Loading contacts...</div>';
-
+        function setupCRM() {
+            setBusy('setup-btn', true);
             google.script.run
-                .withSuccessHandler(function(result) {
-                    if (result.success) {
-                        contacts = result.contacts;
-                        displayContacts(result.contacts);
-                        populateContactSelect();
-                    } else {
-                        showError(result.error);
-                    }
+                .withSuccessHandler(function (result) {
+                    setBusy('setup-btn', false);
+                    state.setupDone = true;
+                    el('setup-banner').classList.add('hidden');
+                    showMessage(result.message, 'success');
+                    var active = document.querySelector('.tab.active');
+                    showTab(active ? active.getAttribute('data-tab') : 'pipeline');
                 })
-                .withFailureHandler(showError)
-                .getContacts();
+                .withFailureHandler(failureHandler('setup-btn'))
+                .runSetup();
         }
 
-        function displayContacts(contactList) {
-            const container = document.getElementById('contactsContainer');
+        // ---------- pipeline ----------
 
-            if (contactList.length === 0) {
-                container.innerHTML = '<div style="text-align: center; color: #666; padding: 20px;">No contacts yet. Import from Gmail to get started.</div>';
-                return;
-            }
-
-            let html = '';
-            contactList.forEach(contact => {
-                html += `
-                    <div class="contact-item">
-                        <div class="contact-header">
-                            <span class="contact-name">${escapeHtml(contact.Name)}</span>
-                            <span class="stage-badge">${escapeHtml(contact['Pipeline Stage'])}</span>
-                        </div>
-                        <div><strong>Company:</strong> ${escapeHtml(contact.Company)}</div>
-                        <div><strong>Email:</strong> ${escapeHtml(contact.Email)}</div>
-                        <div><strong>Deal Value:</strong> $${escapeHtml(contact['Deal Value'] ? contact['Deal Value'].toLocaleString() : '0')}</div>
-                        <div style="margin-top: 8px;">
-                            <select onchange="updateStage(this.getAttribute('data-contact-id'), this.value)" data-contact-id="${escapeHtml(contact['Contact ID'])}" style="width: 100%; padding: 4px;">
-                                <option value="Lead" ${contact['Pipeline Stage'] === 'Lead' ? 'selected' : ''}>Lead</option>
-                                <option value="Contacted" ${contact['Pipeline Stage'] === 'Contacted' ? 'selected' : ''}>Contacted</option>
-                                <option value="Proposal Sent" ${contact['Pipeline Stage'] === 'Proposal Sent' ? 'selected' : ''}>Proposal Sent</option>
-                                <option value="Negotiating" ${contact['Pipeline Stage'] === 'Negotiating' ? 'selected' : ''}>Negotiating</option>
-                                <option value="Closed Won" ${contact['Pipeline Stage'] === 'Closed Won' ? 'selected' : ''}>Closed Won</option>
-                                <option value="Closed Lost" ${contact['Pipeline Stage'] === 'Closed Lost' ? 'selected' : ''}>Closed Lost</option>
-                            </select>
-                        </div>
-                    </div>
-                `;
-            });
-
-            container.innerHTML = html;
-        }
-
-        function populateContactSelect() {
-            const select = document.getElementById('followUpContact');
-            select.innerHTML = '<option value="">Select contact...</option>';
-
-            contacts.forEach(contact => {
-                const option = new Option(`${contact.Name} (${contact.Company})`, contact['Contact ID']);
-                select.add(option);
-            });
-        }
-
-        // Load email templates
-        function loadTemplates() {
-            google.script.run
-                .withSuccessHandler(function(result) {
-                    if (result.success) {
-                        templates = result.templates;
-                        populateTemplateSelect();
-                    }
-                })
-                .withFailureHandler(console.error)
-                .getEmailTemplates();
-        }
-
-        function populateTemplateSelect() {
-            const select = document.getElementById('emailTemplate');
-            select.innerHTML = '<option value="">Custom email...</option>';
-
-            templates.forEach(template => {
-                const option = new Option(template['Template Name'], template['Template Name']);
-                select.add(option);
-            });
-        }
-
-        function loadTemplate() {
-            const templateName = document.getElementById('emailTemplate').value;
-            if (!templateName) return;
-
-            const template = templates.find(t => t['Template Name'] === templateName);
-            if (template) {
-                document.getElementById('followUpMessage').value = template.Body;
-            }
-        }
-
-        // Load pipeline stats
         function loadPipelineStats() {
             google.script.run
-                .withSuccessHandler(function(result) {
-                    if (result.success) {
-                        document.getElementById('totalContacts').textContent = result.totalContacts;
-                        document.getElementById('pipelineValue').textContent = '$' + result.totalPipelineValue.toLocaleString();
-                    }
+                .withSuccessHandler(function (result) {
+                    el('totalContacts').textContent = result.totalContacts;
+                    el('openContacts').textContent = result.openContacts || 0;
+                    el('pipelineValue').textContent = money(result.openValue);
+                    el('wonValue').textContent = money(result.wonValue);
+                    el('stage-list').innerHTML = result.needsSetup ? '' : result.stages.map(function (stage) {
+                        return '<div class="line" data-stage="' + escapeHtml(stage.name) + '"><span>' + escapeHtml(stage.name) + ' (' + stage.count + ')</span><span>' + escapeHtml(money(stage.value)) + '</span></div>';
+                    }).join('');
                 })
-                .withFailureHandler(console.error)
+                .withFailureHandler(failureHandler(null))
                 .getPipelineStats();
         }
 
-        // Update contact stage
-        function updateStage(contactId, newStage) {
+        function refreshBoard() {
             google.script.run
-                .withSuccessHandler(function(result) {
-                    if (result.success) {
-                        showSuccess('contactsContainer', result.message);
-                        loadPipelineStats();
-                    } else {
-                        showError(result.error);
-                    }
-                })
-                .withFailureHandler(showError)
-                .updateContactStage(contactId, newStage);
+                .withSuccessHandler(function (result) { showMessage(result.message, 'success'); })
+                .withFailureHandler(failureHandler(null))
+                .refreshPipelineBoard();
         }
 
-        // Import from Gmail
-        function importFromGmail() {
+        // ---------- contacts ----------
+
+        function loadContacts(callback) {
             google.script.run
-                .withSuccessHandler(function(result) {
-                    if (result.success) {
-                        showSuccess('pipeline-tab', `Imported ${result.imported} new contact(s) from ${result.threadsScanned} labelled Gmail thread(s)` +
-                            (result.skipped ? `; ${result.skipped} already in the CRM` : ''));
-                        loadContacts();
-                        loadPipelineStats();
-                    } else {
-                        showError(result.error || result.message);
+                .withSuccessHandler(function (result) {
+                    state.contacts = result.contacts;
+                    if (result.needsSetup) {
+                        state.setupDone = false;
+                        el('setup-banner').classList.remove('hidden');
                     }
+                    displayContacts();
+                    populateContactSelects();
+                    if (callback) callback();
                 })
-                .withFailureHandler(showError)
+                .withFailureHandler(failureHandler(null))
+                .getContacts();
+        }
+
+        function displayContacts() {
+            var container = el('contactsContainer');
+            var search = el('contact-search').value.trim().toLowerCase();
+            var stage = el('contact-stage-filter').value;
+            var list = state.contacts.filter(function (contact) {
+                var text = [contact.name, contact.email, contact.company, contact.phone].join(' ').toLowerCase();
+                return (!search || text.indexOf(search) >= 0) && (!stage || contact.stage === stage);
+            });
+            if (!list.length) {
+                container.innerHTML = '<div class="empty">' + (state.contacts.length ? 'No contacts match.' : 'No contacts yet. Click "+ Add contact" or import a CSV file.') + '</div>';
+                return;
+            }
+            container.innerHTML = list.map(function (contact) {
+                var index = state.contacts.indexOf(contact);
+                var stages = state.stages.indexOf(contact.stage) >= 0 ? state.stages : state.stages.concat([contact.stage]);
+                return '<div class="contact-item">' +
+                    '<div class="contact-header"><span class="contact-name" data-index="' + index + '">' + escapeHtml(contact.name) + '</span><span class="contact-value">' + escapeHtml(contact.valueText) + '</span></div>' +
+                    '<div class="contact-meta">' + escapeHtml(contact.company || '') + (contact.company ? ' · ' : '') + (contact.emailValid ? escapeHtml(contact.email) : '<span class="badge badge-danger">no valid email</span>') + '</div>' +
+                    (contact.lastContact ? '<div class="contact-meta">Last contact ' + escapeHtml(contact.lastContact) + (contact.lastSubject ? ': ' + escapeHtml(contact.lastSubject) : '') + '</div>' : '') +
+                    '<select data-index="' + index + '" aria-label="Stage">' + optionsHtml(stages, contact.stage) + '</select>' +
+                    '</div>';
+            }).join('');
+        }
+
+        function onContactsClick(event) {
+            var name = event.target.closest('.contact-name');
+            if (!name) return;
+            var contact = state.contacts[Number(name.getAttribute('data-index'))];
+            if (contact) editContact(contact);
+        }
+
+        function onContactsChange(event) {
+            var select = event.target.closest('select[data-index]');
+            if (!select) return;
+            var contact = state.contacts[Number(select.getAttribute('data-index'))];
+            if (!contact) return;
+            select.disabled = true;
+            google.script.run
+                .withSuccessHandler(function (result) {
+                    showMessage(result.message, 'success');
+                    loadContacts();
+                })
+                .withFailureHandler(function (error) {
+                    showMessage(error.message, 'error');
+                    loadContacts();
+                })
+                .updateContactStage(contact.id, select.value);
+        }
+
+        function populateContactSelects() {
+            var withEmail = state.contacts.filter(function (contact) { return contact.emailValid; });
+            var selected = el('followUpContact').value;
+            el('followUpContact').innerHTML = '<option value="">Select contact...</option>' + optionsHtml(withEmail.map(function (c) { return c.id; }), selected, withEmail.map(function (c) { return c.name + (c.company ? ' (' + c.company + ')' : ''); }));
+            var reminderSelected = el('reminder-contact').value;
+            el('reminder-contact').innerHTML = '<option value="">(no contact)</option>' + optionsHtml(state.contacts.map(function (c) { return c.id; }), reminderSelected, state.contacts.map(function (c) { return c.name; }));
+        }
+
+        function fillStageSelects() {
+            el('contact-stage').innerHTML = optionsHtml(state.stages, state.stages[0]);
+            el('contact-stage-filter').innerHTML = '<option value="">All stages</option>' + optionsHtml(state.stages, '');
+            el('bulk-stage').innerHTML = optionsHtml(state.stages, state.stages[0]) + '<option value="">All contacts</option>';
+        }
+
+        function openContactForm() {
+            state.editingId = '';
+            el('contact-form-title').textContent = 'New contact';
+            ['contact-name', 'contact-email', 'contact-company', 'contact-phone', 'contact-value', 'contact-source', 'contact-next', 'contact-notes'].forEach(function (id) { el(id).value = ''; });
+            el('contact-stage').innerHTML = optionsHtml(state.stages, state.stages[0]);
+            el('contact-actions').classList.add('hidden');
+            el('contact-form').classList.remove('hidden');
+            el('contact-name').focus();
+        }
+
+        function editContact(contact) {
+            state.editingId = contact.id;
+            el('contact-form-title').textContent = contact.name + ' (' + contact.id + ')';
+            el('contact-name').value = contact.name;
+            el('contact-email').value = contact.email;
+            el('contact-company').value = contact.company;
+            el('contact-phone').value = contact.phone;
+            var stages = state.stages.indexOf(contact.stage) >= 0 ? state.stages : state.stages.concat([contact.stage]);
+            el('contact-stage').innerHTML = optionsHtml(stages, contact.stage);
+            el('contact-value').value = contact.value || '';
+            el('contact-source').value = contact.source;
+            el('contact-next').value = contact.nextAction;
+            el('contact-notes').value = contact.notes;
+            el('contact-actions').classList.remove('hidden');
+            el('contact-form').classList.remove('hidden');
+            el('contact-form').scrollIntoView({ block: 'start' });
+        }
+
+        function closeContactForm() {
+            state.editingId = '';
+            el('contact-form').classList.add('hidden');
+        }
+
+        function saveContact() {
+            var contact = {
+                id: state.editingId || undefined,
+                name: el('contact-name').value,
+                email: el('contact-email').value,
+                company: el('contact-company').value,
+                phone: el('contact-phone').value,
+                stage: el('contact-stage').value,
+                value: el('contact-value').value,
+                source: el('contact-source').value,
+                nextAction: el('contact-next').value,
+                notes: el('contact-notes').value
+            };
+            if (!contact.name.trim()) {
+                showMessage('Enter the contact\'s name.', 'error');
+                return;
+            }
+            setBusy('contact-save-btn', true);
+            google.script.run
+                .withSuccessHandler(function (result) {
+                    setBusy('contact-save-btn', false);
+                    showMessage(result.message, 'success');
+                    if (!state.editingId) closeContactForm();
+                    loadContacts();
+                })
+                .withFailureHandler(failureHandler('contact-save-btn'))
+                .saveContact(contact);
+        }
+
+        function emailEditedContact() {
+            var id = state.editingId;
+            showTab('email');
+            el('send-mode').value = 'single';
+            updateSendMode();
+            loadContacts(function () { el('followUpContact').value = id; });
+        }
+
+        function remindEditedContact() {
+            var id = state.editingId;
+            showTab('reminders');
+            loadContacts(function () { el('reminder-contact').value = id; });
+        }
+
+        // ---------- import ----------
+
+        function openImport() {
+            if (document.querySelector('.tab.active').getAttribute('data-tab') !== 'contacts') showTab('contacts');
+            el('import-panel').classList.remove('hidden');
+            el('import-panel').scrollIntoView({ block: 'start' });
+            google.script.run
+                .withSuccessHandler(function (result) {
+                    el('import-sheet').innerHTML = result.sheets.length ? optionsHtml(result.sheets, result.sheets[0]) : '<option value="">(no other sheets)</option>';
+                })
+                .withFailureHandler(failureHandler(null))
+                .getImportSources();
+        }
+
+        function closeImport() {
+            el('import-panel').classList.add('hidden');
+            el('import-preview').classList.add('hidden');
+        }
+
+        function updateImportSource() {
+            var source = el('import-source').value;
+            el('import-file-group').classList.toggle('hidden', source !== 'file');
+            el('import-paste-group').classList.toggle('hidden', source !== 'paste');
+            el('import-sheet-group').classList.toggle('hidden', source !== 'sheet');
+            el('import-gmail-group').classList.toggle('hidden', source !== 'gmail');
+            el('import-preview-btn').classList.toggle('hidden', source === 'gmail');
+            el('import-csv-hint').classList.toggle('hidden', source === 'gmail');
+            el('import-preview').classList.add('hidden');
+        }
+
+        function importSource() {
+            var source = el('import-source').value;
+            if (source === 'sheet') return { type: 'sheet', sheetName: el('import-sheet').value };
+            return { type: 'csv', text: source === 'paste' ? el('import-text').value : state.importText };
+        }
+
+        function onImportFile() {
+            var file = el('import-file').files[0];
+            state.importText = '';
+            el('import-preview').classList.add('hidden');
+            if (!file) return;
+            if (file.size > 2000000) {
+                showMessage('The file is larger than 2 MB. Split it into smaller files.', 'error');
+                return;
+            }
+            var reader = new FileReader();
+            reader.onload = function () {
+                state.importText = String(reader.result || '');
+                previewImport();
+            };
+            reader.onerror = function () { showMessage('The file could not be read.', 'error'); };
+            reader.readAsText(file);
+        }
+
+        function previewImport(mapping) {
+            var source = importSource();
+            if (source.type === 'csv' && !source.text.trim()) {
+                showMessage(el('import-source').value === 'file' ? 'Choose a CSV file first.' : 'Paste the CSV text first.', 'error');
+                return;
+            }
+            setBusy('import-preview-btn', true);
+            google.script.run
+                .withSuccessHandler(function (preview) {
+                    setBusy('import-preview-btn', false);
+                    state.importPreview = preview;
+                    renderImportPreview(preview);
+                })
+                .withFailureHandler(failureHandler('import-preview-btn'))
+                .previewContactImport(source, mapping || null);
+        }
+
+        function renderImportPreview(preview) {
+            var labels = { name: 'Name', firstName: 'First name', lastName: 'Last name', email: 'Email', company: 'Company', phone: 'Phone', stage: 'Stage', value: 'Deal value', source: 'Lead source', notes: 'Notes', nextAction: 'Next action' };
+            var columnOptions = ['<option value="">(not imported)</option>'].concat(preview.headers.map(function (header, index) {
+                return '<option value="' + index + '">' + escapeHtml(header) + '</option>';
+            })).join('');
+            el('import-mapping').innerHTML = '<table class="map-table">' + preview.fields.map(function (field) {
+                return '<tr><td>' + escapeHtml(labels[field]) + '</td><td><select class="input" data-field="' + field + '">' + columnOptions + '</select></td></tr>';
+            }).join('') + '</table>';
+            preview.fields.forEach(function (field) {
+                var select = document.querySelector('#import-mapping select[data-field="' + field + '"]');
+                select.value = preview.mapping[field] === undefined ? '' : String(preview.mapping[field]);
+            });
+            el('import-sample').innerHTML = preview.preview.length ? '<table class="map-table"><tr><th>Name</th><th>Email</th><th>Stage</th></tr>' + preview.preview.map(function (contact) {
+                return '<tr><td>' + escapeHtml(contact.name) + (contact.company ? '<br><span class="hint">' + escapeHtml(contact.company) + '</span>' : '') + '</td><td>' + escapeHtml(contact.email) + '</td><td>' + escapeHtml(contact.stage) + '</td></tr>';
+            }).join('') + '</table>' : '<div class="empty">No contacts to import with these columns.</div>';
+            el('import-summary').textContent = preview.rows + ' rows: ' + preview.toImport + ' new, ' + preview.duplicates + ' already in your contacts, ' + preview.invalid + ' with problems.' + (preview.problems.length ? ' ' + preview.problems.join(' ') : '');
+            el('import-btn').textContent = 'Import ' + preview.toImport + ' contact' + (preview.toImport === 1 ? '' : 's');
+            el('import-btn').disabled = !preview.toImport;
+            el('import-preview').classList.remove('hidden');
+        }
+
+        function currentMapping() {
+            var mapping = {};
+            document.querySelectorAll('#import-mapping select[data-field]').forEach(function (select) {
+                if (select.value !== '') mapping[select.getAttribute('data-field')] = Number(select.value);
+            });
+            return mapping;
+        }
+
+        function runGmailImport() {
+            setBusy('import-gmail-btn', true);
+            google.script.run
+                .withSuccessHandler(function (result) {
+                    setBusy('import-gmail-btn', false);
+                    if (!result.success) {
+                        showMessage(result.error || result.message || 'The Gmail import failed.', 'error');
+                        return;
+                    }
+                    showMessage(result.message, result.imported ? 'success' : 'info');
+                    closeImport();
+                    state.setupDone = true;
+                    el('setup-banner').classList.add('hidden');
+                    loadContacts();
+                    loadPipelineStats();
+                })
+                .withFailureHandler(failureHandler('import-gmail-btn'))
                 .importGmailThreads();
         }
 
-        // Setup CRM
-        function setupCRM() {
+        function runImport() {
+            setBusy('import-btn', true);
             google.script.run
-                .withSuccessHandler(function(result) {
-                    if (result.success) {
-                        showSuccess('pipeline-tab', result.message);
-                        loadContacts();
-                        loadTemplates();
-                    } else {
-                        showError(result.error);
-                    }
+                .withSuccessHandler(function (result) {
+                    setBusy('import-btn', false);
+                    showMessage(result.message, result.imported ? 'success' : 'info');
+                    closeImport();
+                    state.setupDone = true;
+                    el('setup-banner').classList.add('hidden');
+                    loadContacts();
                 })
-                .withFailureHandler(showError)
-                .setupCRMSystem();
+                .withFailureHandler(failureHandler('import-btn'))
+                .importContacts(importSource(), currentMapping());
         }
 
-        // Send follow-up
-        function sendFollowUp() {
-            const contactId = document.getElementById('followUpContact').value;
-            const templateName = document.getElementById('emailTemplate').value;
-            const message = document.getElementById('followUpMessage').value;
+        // ---------- email ----------
 
-            if (!contactId) {
-                showError('Please select a contact');
+        function loadTemplates() {
+            google.script.run
+                .withSuccessHandler(function (result) {
+                    state.templates = result.templates;
+                    var selected = el('emailTemplate').value;
+                    el('emailTemplate').innerHTML = '<option value="">(write your own)</option>' + optionsHtml(result.templates.map(function (t, i) { return String(i); }), selected, result.templates.map(function (t) { return t.name; }));
+                })
+                .withFailureHandler(failureHandler(null))
+                .getEmailTemplates();
+        }
+
+        function loadTemplate() {
+            var template = state.templates[Number(el('emailTemplate').value)];
+            if (!template || el('emailTemplate').value === '') return;
+            el('followUpSubject').value = template.subject;
+            el('followUpMessage').value = template.body;
+            el('email-preview').classList.add('hidden');
+        }
+
+        function updateSendMode() {
+            var bulk = el('send-mode').value === 'bulk';
+            el('single-group').classList.toggle('hidden', bulk);
+            el('bulk-group').classList.toggle('hidden', !bulk);
+            el('send-email-btn').textContent = bulk ? 'Send to stage' : 'Send';
+            el('email-preview').classList.add('hidden');
+        }
+
+        function emailInput() {
+            return { subject: el('followUpSubject').value, message: el('followUpMessage').value };
+        }
+
+        function checkEmailInput(needContact) {
+            var input = emailInput();
+            if (needContact && !el('followUpContact').value) {
+                showMessage('Select a contact.', 'error');
+                return null;
+            }
+            if (!input.subject.trim() || !input.message.trim()) {
+                showMessage('Enter a subject and a message, or start from a template.', 'error');
+                return null;
+            }
+            return input;
+        }
+
+        function previewEmail() {
+            var bulk = el('send-mode').value === 'bulk';
+            var input = checkEmailInput(!bulk);
+            if (!input) return;
+            setBusy('preview-email-btn', true);
+            var runner = google.script.run.withFailureHandler(failureHandler('preview-email-btn'));
+            if (bulk) {
+                runner.withSuccessHandler(function (result) {
+                    setBusy('preview-email-btn', false);
+                    var text = result.recipients + ' contact' + (result.recipients === 1 ? '' : 's') + ' will get this email' +
+                        (result.alreadySent ? ' (' + result.alreadySent + ' already got it today and are skipped)' : '') + '.' +
+                        (result.invalid.length ? '\nSkipped, no valid email: ' + result.invalid.join(', ') + '.' : '') +
+                        '\nEmails left today: ' + result.quota + ' (at most ' + result.maxPerRun + ' per send).' +
+                        (result.sample ? '\n\nTo: ' + result.sample.to + '\nSubject: ' + result.sample.subject + '\n\n' + result.sample.body : '');
+                    showPreview(text);
+                }).previewBulkFollowUp(el('bulk-stage').value, input.subject, input.message);
+            } else {
+                runner.withSuccessHandler(function (email) {
+                    setBusy('preview-email-btn', false);
+                    showPreview('To: ' + email.to + '\nSubject: ' + email.subject + '\n\n' + email.body);
+                }).previewFollowUpEmail(el('followUpContact').value, input.subject, input.message);
+            }
+        }
+
+        function showPreview(text) {
+            var box = el('email-preview');
+            box.textContent = text;
+            box.classList.remove('hidden');
+        }
+
+        function sendEmail() {
+            var bulk = el('send-mode').value === 'bulk';
+            var input = checkEmailInput(!bulk);
+            if (!input) return;
+            if (bulk) {
+                var stage = el('bulk-stage').value;
+                if (!confirm('Send this email to every contact ' + (stage ? 'in "' + stage + '"' : 'in your CRM') + ' with a valid address?')) return;
+            }
+            setBusy('send-email-btn', true);
+            var runner = google.script.run
+                .withSuccessHandler(function (result) {
+                    setBusy('send-email-btn', false);
+                    showMessage(result.message, result.failed ? 'error' : 'success');
+                    if (!result.remaining) {
+                        el('followUpSubject').value = '';
+                        el('followUpMessage').value = '';
+                        el('emailTemplate').value = '';
+                    }
+                    el('email-preview').classList.add('hidden');
+                    loadContacts();
+                })
+                .withFailureHandler(failureHandler('send-email-btn'));
+            if (bulk) runner.sendBulkFollowUp(el('bulk-stage').value, input.subject, input.message);
+            else runner.sendFollowUpEmail(el('followUpContact').value, input.subject, input.message);
+        }
+
+        function saveTemplate() {
+            var input = emailInput();
+            var name = el('template-name').value.trim();
+            if (!name) {
+                showMessage('Give the template a name.', 'error');
                 return;
             }
+            setBusy('save-template-btn', true);
+            google.script.run
+                .withSuccessHandler(function (result) {
+                    setBusy('save-template-btn', false);
+                    showMessage(result.message, 'success');
+                    el('template-name').value = '';
+                    loadTemplates();
+                })
+                .withFailureHandler(failureHandler('save-template-btn'))
+                .saveEmailTemplate({ name: name, subject: input.subject, body: input.message });
+        }
 
-            if (!message.trim()) {
-                showError('Please enter a message');
+        // ---------- reminders ----------
+
+        function loadReminders() {
+            google.script.run
+                .withSuccessHandler(function (result) {
+                    var list = el('reminders-list');
+                    list.innerHTML = result.reminders.length ? result.reminders.map(function (reminder) {
+                        var cls = reminder.overdue ? ' overdue' : reminder.dueToday ? ' today' : '';
+                        var badge = reminder.overdue ? '<span class="badge badge-danger">Overdue</span> ' : reminder.dueToday ? '<span class="badge badge-warning">Today</span> ' : '';
+                        return '<div class="reminder' + cls + '">' + badge + '<strong>' + escapeHtml(reminder.date) + '</strong> ' + escapeHtml(reminder.action) +
+                            (reminder.contactName ? '<div class="contact-meta">' + escapeHtml(reminder.contactName) + '</div>' : '') +
+                            (reminder.notes ? '<div class="contact-meta">' + escapeHtml(reminder.notes) + '</div>' : '') +
+                            '<button type="button" class="btn btn-secondary btn-small" data-reminder="' + escapeHtml(reminder.id) + '" style="margin-top: 4px;">Done</button></div>';
+                    }).join('') : '<div class="empty">No reminders due. Add one above.</div>';
+                    var digest = result.digest;
+                    el('digest-status').textContent = digest.enabled ? 'On: each morning ' + (digest.owner || 'the person who turned it on') + ' gets an email listing the reminders that are due.' : 'Off.';
+                    el('digest-btn').textContent = digest.enabled ? 'Turn off the daily email' : 'Email me due reminders each morning';
+                    el('digest-btn').setAttribute('data-enabled', digest.enabled ? 'yes' : 'no');
+                })
+                .withFailureHandler(failureHandler(null))
+                .getReminders();
+        }
+
+        function onReminderClick(event) {
+            var button = event.target.closest('button[data-reminder]');
+            if (!button) return;
+            button.disabled = true;
+            google.script.run
+                .withSuccessHandler(function (result) {
+                    showMessage(result.message, 'success');
+                    loadReminders();
+                })
+                .withFailureHandler(function (error) {
+                    button.disabled = false;
+                    showMessage(error.message, 'error');
+                })
+                .completeReminder(button.getAttribute('data-reminder'));
+        }
+
+        function addReminder() {
+            var date = el('reminder-date').value;
+            var action = el('reminder-action').value;
+            if (!date || !action.trim()) {
+                showMessage('Choose a date and describe what to do.', 'error');
                 return;
             }
-
-            document.getElementById('followUpResult').innerHTML = '<div class="loading">Sending email...</div>';
-
+            setBusy('reminder-add-btn', true);
             google.script.run
-                .withSuccessHandler(function(result) {
-                    if (result.success) {
-                        showSuccess('followUpResult', result.message);
-                        document.getElementById('followUpMessage').value = '';
-                        document.getElementById('followUpContact').value = '';
-                        document.getElementById('emailTemplate').value = '';
-                    } else {
-                        showError(result.error);
-                    }
+                .withSuccessHandler(function (result) {
+                    setBusy('reminder-add-btn', false);
+                    showMessage(result.message, 'success');
+                    el('reminder-action').value = '';
+                    el('reminder-notes').value = '';
+                    loadReminders();
                 })
-                .withFailureHandler(showError)
-                .sendFollowUpEmail(contactId, templateName || null, message);
+                .withFailureHandler(failureHandler('reminder-add-btn'))
+                .createReminder(el('reminder-contact').value, date, action, el('reminder-notes').value);
         }
 
-        // Utility functions
-        function showSuccess(elementId, message) {
-            const element = document.getElementById(elementId);
-            const successDiv = document.createElement('div');
-            successDiv.className = 'success';
-            successDiv.textContent = message;
-            element.appendChild(successDiv);
-            setTimeout(() => successDiv.remove(), 3000);
+        function toggleDigest() {
+            var enable = el('digest-btn').getAttribute('data-enabled') !== 'yes';
+            setBusy('digest-btn', true);
+            google.script.run
+                .withSuccessHandler(function (result) {
+                    setBusy('digest-btn', false);
+                    showMessage(result.message, 'success');
+                    loadReminders();
+                })
+                .withFailureHandler(failureHandler('digest-btn'))
+                .setReminderDigest(enable);
         }
 
-        function showError(error) {
-            const message = error.message || error.toString();
-            console.error('Error:', error);
-            alert('Error: ' + message);
+        // ---------- settings ----------
+
+        function applySettings(settings) {
+            state.settings = settings;
+            el('contact-value-label').textContent = 'Deal value (' + settings.currencySymbol.trim() + ')';
+            el('sender-warning').classList.toggle('hidden', !!settings.senderName);
         }
+
+        function fillSettings() {
+            var s = state.settings;
+            el('settings-name').value = s.senderName;
+            el('settings-company').value = s.senderCompany;
+            el('settings-currency').innerHTML = optionsHtml(s.currencies, s.currency);
+        }
+
+        function saveSettings() {
+            setBusy('settings-save-btn', true);
+            google.script.run
+                .withSuccessHandler(function (result) {
+                    setBusy('settings-save-btn', false);
+                    applySettings(result.settings);
+                    showMessage(result.message, 'success');
+                })
+                .withFailureHandler(failureHandler('settings-save-btn'))
+                .saveSettings({ senderName: el('settings-name').value, senderCompany: el('settings-company').value, currency: el('settings-currency').value });
+        }
+
+        // ---------- start ----------
+
+        document.addEventListener('DOMContentLoaded', function () {
+            el('contactsContainer').addEventListener('click', onContactsClick);
+            el('contactsContainer').addEventListener('change', onContactsChange);
+            el('stage-list').addEventListener('click', function (event) {
+                var line = event.target.closest('.line[data-stage]');
+                if (!line) return;
+                showTab('contacts');
+                el('contact-stage-filter').value = line.getAttribute('data-stage');
+                displayContacts();
+            });
+            el('reminders-list').addEventListener('click', onReminderClick);
+            el('contact-search').addEventListener('input', displayContacts);
+            el('contact-stage-filter').addEventListener('change', displayContacts);
+            el('import-source').addEventListener('change', updateImportSource);
+            el('import-file').addEventListener('change', onImportFile);
+            el('import-mapping').addEventListener('change', function () { previewImport(currentMapping()); });
+            el('emailTemplate').addEventListener('change', loadTemplate);
+            el('send-mode').addEventListener('change', updateSendMode);
+            var initial = ['pipeline', 'contacts', 'email', 'reminders', 'settings'].indexOf(INITIAL_TAB) >= 0 ? INITIAL_TAB : 'pipeline';
+            activateTab(initial);
+            google.script.run
+                .withSuccessHandler(function (data) {
+                    state.stages = data.stages;
+                    state.today = data.today;
+                    state.setupDone = data.setupDone;
+                    applySettings(data.settings);
+                    fillStageSelects();
+                    el('reminder-date').value = data.today;
+                    el('setup-banner').classList.toggle('hidden', data.setupDone);
+                    var active = document.querySelector('.tab.active');
+                    showTab(active ? active.getAttribute('data-tab') : initial);
+                    if (SHOW_IMPORT) openImport();
+                })
+                .withFailureHandler(failureHandler(null))
+                .getSidebarData();
+        });
     </script>
 </body>
 </html>
