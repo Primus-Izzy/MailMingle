@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <base target="_top">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 16px;
+            background-color: #f8f9fa;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .header h2 {
+            color: #ff5722;
+            margin: 0;
+            font-size: 20px;
+        }
+
+        .tabs {
+            display: flex;
+            margin-bottom: 16px;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .tab {
+            flex: 1;
+            padding: 12px 8px;
+            background: #f8f9fa;
+            border: none;
+            cursor: pointer;
+            font-size: 13px;
+        }
+
+        .tab.active {
+            background: #ff5722;
+            color: white;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .section {
+            background: white;
+            padding: 16px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .section-title {
+            font-weight: bold;
+            color: #ff5722;
+            margin-bottom: 12px;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+        }
+
+        .section-title .icon {
+            margin-right: 8px;
+        }
+
+        .contact-item {
+            padding: 12px;
+            border: 1px solid #e0e0e0;
+            border-radius: 6px;
+            margin-bottom: 8px;
+            background: #fafafa;
+        }
+
+        .contact-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .contact-name {
+            font-weight: bold;
+            color: #ff5722;
+        }
+
+        .stage-badge {
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: bold;
+            background: #e3f2fd;
+            color: #1976d2;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: 12px;
+            background: #f8f9fa;
+            border-radius: 4px;
+        }
+
+        .stat-number {
+            font-size: 18px;
+            font-weight: bold;
+            color: #ff5722;
+        }
+
+        .stat-label {
+            font-size: 11px;
+            color: #666;
+        }
+
+        .btn {
+            background: #ff5722;
+            color: white;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            margin: 4px 2px;
+            width: 100%;
+        }
+
+        .btn:hover {
+            background: #e64a19;
+        }
+
+        .btn-small {
+            width: auto;
+            padding: 6px 12px;
+            font-size: 12px;
+        }
+
+        .form-group {
+            margin-bottom: 12px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 4px;
+            font-weight: bold;
+            font-size: 13px;
+        }
+
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 13px;
+            box-sizing: border-box;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+        }
+
+        .success {
+            color: #28a745;
+            font-size: 13px;
+            margin-top: 8px;
+        }
+
+        .error {
+            color: #dc3545;
+            font-size: 13px;
+            margin-top: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h2>🤝 MailMingle</h2>
+        <p style="margin: 8px 0 0 0; font-size: 13px; color: #666;">
+            CRM that lives in your inbox
+        </p>
+    </div>
+
+    <!-- Tabs -->
+    <div class="tabs">
+        <button class="tab active" onclick="showTab('pipeline')">Pipeline</button>
+        <button class="tab" onclick="showTab('contacts')">Contacts</button>
+        <button class="tab" onclick="showTab('follow-up')">Follow-up</button>
+    </div>
+
+    <!-- Pipeline Tab -->
+    <div id="pipeline-tab" class="tab-content active">
+        <div class="section">
+            <div class="section-title">
+                <span class="icon">📊</span>
+                Sales Pipeline Overview
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <div class="stat-number" id="totalContacts">0</div>
+                    <div class="stat-label">Total Contacts</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number" id="pipelineValue">$0</div>
+                    <div class="stat-label">Pipeline Value</div>
+                </div>
+            </div>
+
+            <button class="btn" onclick="importFromGmail()">Import from Gmail</button>
+            <button class="btn btn-small" onclick="setupCRM()">Setup CRM</button>
+        </div>
+    </div>
+
+    <!-- Contacts Tab -->
+    <div id="contacts-tab" class="tab-content">
+        <div class="section">
+            <div class="section-title">
+                <span class="icon">👥</span>
+                Contact Management
+                <button class="btn btn-small" onclick="loadContacts()" style="margin-left: auto;">Refresh</button>
+            </div>
+
+            <div id="contactsContainer" class="loading">
+                Loading contacts...
+            </div>
+        </div>
+    </div>
+
+    <!-- Follow-up Tab -->
+    <div id="follow-up-tab" class="tab-content">
+        <div class="section">
+            <div class="section-title">
+                <span class="icon">📧</span>
+                Send Follow-up Email
+            </div>
+
+            <div class="form-group">
+                <label>Contact:</label>
+                <select id="followUpContact">
+                    <option value="">Select contact...</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Email Template:</label>
+                <select id="emailTemplate" onchange="loadTemplate()">
+                    <option value="">Custom email...</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Message:</label>
+                <textarea id="followUpMessage" rows="6" placeholder="Hi {{CONTACT_NAME}},
+
+I wanted to follow up on our recent conversation...
+
+Best regards,
+{{YOUR_NAME}}"></textarea>
+            </div>
+
+            <button class="btn" onclick="sendFollowUp()">Send Follow-up</button>
+            <div id="followUpResult"></div>
+        </div>
+    </div>
+
+    <script>
+        let contacts = [];
+        let templates = [];
+
+        // Initialize the sidebar
+        document.addEventListener('DOMContentLoaded', function() {
+            loadContacts();
+            loadTemplates();
+            loadPipelineStats();
+        });
+
+        // Tab management
+        function showTab(tabName) {
+            // Hide all tabs
+            const tabs = document.querySelectorAll('.tab-content');
+            tabs.forEach(tab => tab.classList.remove('active'));
+
+            const tabButtons = document.querySelectorAll('.tab');
+            tabButtons.forEach(btn => btn.classList.remove('active'));
+
+            // Show selected tab
+            document.getElementById(tabName + '-tab').classList.add('active');
+            event.target.classList.add('active');
+
+            if (tabName === 'contacts') {
+                loadContacts();
+            }
+        }
+
+        // Load contacts
+        function loadContacts() {
+            document.getElementById('contactsContainer').innerHTML = '<div class="loading">Loading contacts...</div>';
+
+            google.script.run
+                .withSuccessHandler(function(result) {
+                    if (result.success) {
+                        contacts = result.contacts;
+                        displayContacts(result.contacts);
+                        populateContactSelect();
+                    } else {
+                        showError(result.error);
+                    }
+                })
+                .withFailureHandler(showError)
+                .getContacts();
+        }
+
+        function displayContacts(contactList) {
+            const container = document.getElementById('contactsContainer');
+
+            if (contactList.length === 0) {
+                container.innerHTML = '<div style="text-align: center; color: #666; padding: 20px;">No contacts yet. Import from Gmail to get started.</div>';
+                return;
+            }
+
+            let html = '';
+            contactList.forEach(contact => {
+                html += `
+                    <div class="contact-item">
+                        <div class="contact-header">
+                            <span class="contact-name">${contact.Name}</span>
+                            <span class="stage-badge">${contact['Pipeline Stage']}</span>
+                        </div>
+                        <div><strong>Company:</strong> ${contact.Company}</div>
+                        <div><strong>Email:</strong> ${contact.Email}</div>
+                        <div><strong>Deal Value:</strong> $${contact['Deal Value'] ? contact['Deal Value'].toLocaleString() : '0'}</div>
+                        <div style="margin-top: 8px;">
+                            <select onchange="updateStage('${contact['Contact ID']}', this.value)" style="width: 100%; padding: 4px;">
+                                <option value="Lead" ${contact['Pipeline Stage'] === 'Lead' ? 'selected' : ''}>Lead</option>
+                                <option value="Contacted" ${contact['Pipeline Stage'] === 'Contacted' ? 'selected' : ''}>Contacted</option>
+                                <option value="Proposal Sent" ${contact['Pipeline Stage'] === 'Proposal Sent' ? 'selected' : ''}>Proposal Sent</option>
+                                <option value="Negotiating" ${contact['Pipeline Stage'] === 'Negotiating' ? 'selected' : ''}>Negotiating</option>
+                                <option value="Closed Won" ${contact['Pipeline Stage'] === 'Closed Won' ? 'selected' : ''}>Closed Won</option>
+                                <option value="Closed Lost" ${contact['Pipeline Stage'] === 'Closed Lost' ? 'selected' : ''}>Closed Lost</option>
+                            </select>
+                        </div>
+                    </div>
+                `;
+            });
+
+            container.innerHTML = html;
+        }
+
+        function populateContactSelect() {
+            const select = document.getElementById('followUpContact');
+            select.innerHTML = '<option value="">Select contact...</option>';
+
+            contacts.forEach(contact => {
+                const option = new Option(`${contact.Name} (${contact.Company})`, contact['Contact ID']);
+                select.add(option);
+            });
+        }
+
+        // Load email templates
+        function loadTemplates() {
+            google.script.run
+                .withSuccessHandler(function(result) {
+                    if (result.success) {
+                        templates = result.templates;
+                        populateTemplateSelect();
+                    }
+                })
+                .withFailureHandler(console.error)
+                .getEmailTemplates();
+        }
+
+        function populateTemplateSelect() {
+            const select = document.getElementById('emailTemplate');
+            select.innerHTML = '<option value="">Custom email...</option>';
+
+            templates.forEach(template => {
+                const option = new Option(template['Template Name'], template['Template Name']);
+                select.add(option);
+            });
+        }
+
+        function loadTemplate() {
+            const templateName = document.getElementById('emailTemplate').value;
+            if (!templateName) return;
+
+            const template = templates.find(t => t['Template Name'] === templateName);
+            if (template) {
+                document.getElementById('followUpMessage').value = template.Body;
+            }
+        }
+
+        // Load pipeline stats
+        function loadPipelineStats() {
+            google.script.run
+                .withSuccessHandler(function(result) {
+                    if (result.success) {
+                        document.getElementById('totalContacts').textContent = result.totalContacts;
+                        document.getElementById('pipelineValue').textContent = '$' + result.totalPipelineValue.toLocaleString();
+                    }
+                })
+                .withFailureHandler(console.error)
+                .getPipelineStats();
+        }
+
+        // Update contact stage
+        function updateStage(contactId, newStage) {
+            google.script.run
+                .withSuccessHandler(function(result) {
+                    if (result.success) {
+                        showSuccess('contactsContainer', result.message);
+                        loadPipelineStats();
+                    } else {
+                        showError(result.error);
+                    }
+                })
+                .withFailureHandler(showError)
+                .updateContactStage(contactId, newStage);
+        }
+
+        // Import from Gmail
+        function importFromGmail() {
+            google.script.run
+                .withSuccessHandler(function(result) {
+                    if (result.success) {
+                        showSuccess('pipeline-tab', `Imported ${result.imported} new contacts from Gmail`);
+                        loadContacts();
+                        loadPipelineStats();
+                    } else {
+                        showError(result.error || result.message);
+                    }
+                })
+                .withFailureHandler(showError)
+                .importGmailThreads();
+        }
+
+        // Setup CRM
+        function setupCRM() {
+            google.script.run
+                .withSuccessHandler(function(result) {
+                    if (result.success) {
+                        showSuccess('pipeline-tab', result.message);
+                        loadContacts();
+                        loadTemplates();
+                    } else {
+                        showError(result.error);
+                    }
+                })
+                .withFailureHandler(showError)
+                .setupCRMSystem();
+        }
+
+        // Send follow-up
+        function sendFollowUp() {
+            const contactId = document.getElementById('followUpContact').value;
+            const templateName = document.getElementById('emailTemplate').value;
+            const message = document.getElementById('followUpMessage').value;
+
+            if (!contactId) {
+                showError('Please select a contact');
+                return;
+            }
+
+            if (!message.trim()) {
+                showError('Please enter a message');
+                return;
+            }
+
+            document.getElementById('followUpResult').innerHTML = '<div class="loading">Sending email...</div>';
+
+            google.script.run
+                .withSuccessHandler(function(result) {
+                    if (result.success) {
+                        showSuccess('followUpResult', result.message);
+                        document.getElementById('followUpMessage').value = '';
+                        document.getElementById('followUpContact').value = '';
+                        document.getElementById('emailTemplate').value = '';
+                    } else {
+                        showError(result.error);
+                    }
+                })
+                .withFailureHandler(showError)
+                .sendFollowUpEmail(contactId, templateName || null, message);
+        }
+
+        // Utility functions
+        function showSuccess(elementId, message) {
+            const element = document.getElementById(elementId);
+            const successDiv = document.createElement('div');
+            successDiv.className = 'success';
+            successDiv.textContent = message;
+            element.appendChild(successDiv);
+            setTimeout(() => successDiv.remove(), 3000);
+        }
+
+        function showError(error) {
+            const message = error.message || error.toString();
+            console.error('Error:', error);
+            alert('Error: ' + message);
+        }
+    </script>
+</body>
+</html>
