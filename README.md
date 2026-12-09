@@ -2,14 +2,13 @@
 
 **Author:** [Isreal Oyarinde](https://github.com/Primus-Izzy)
 
-A simple CRM in Google Sheets: keep your contacts and sales pipeline in a spreadsheet, import contacts from Gmail threads you label or from CSV, and send personalized follow-up emails and mail merges from your own account.
+A simple CRM in Google Sheets: keep your contacts and sales pipeline in a spreadsheet, import contacts from a CSV file (such as a Google Contacts export), and send personalized follow-up emails and mail merges from your own account.
 
 Repository: https://github.com/Primus-Izzy/MailMingle · Website: https://primus-izzy.github.io/MailMingle/
 
 ## Features
 
-- **Contacts**: a **CRM Contacts** sheet with name, email, company, phone, pipeline stage, deal value, lead source, next action, notes, last contact date, last email subject and, for contacts imported from Gmail, the Gmail thread ID. Add and edit contacts in the sidebar, search them, filter by stage and change a contact's stage from the list. Emails are checked, duplicates are refused, every contact gets a unique ID (`CON000001`, never reused, even after a contact is deleted), and text such as phone numbers (`+1 555 0100`) is stored exactly as typed.
-- **Import from Gmail**: label the conversations you care about "CRM" in Gmail, then choose **Extensions > MailMingle > Import Gmail Threads** (or **Import Contacts > Gmail threads with a label** in the sidebar). The people who wrote to you in those threads are added as new contacts in the Lead stage, with their name, address, a company guess from their domain (blank for Gmail, Outlook and other free mail hosts), the date and subject of their latest message and the thread ID. Each sender is added once, your own addresses and aliases are skipped, contacts already in the CRM are never changed, and the most recent 500 labelled threads are read. This is the only feature that reads your mailbox, and it runs only when you start it.
+- **Contacts**: a **CRM Contacts** sheet with name, email, company, phone, pipeline stage, deal value, lead source, next action, notes, last contact date, last email subject (and a Thread ID column kept for sheets made by older versions). Add and edit contacts in the sidebar, search them, filter by stage and change a contact's stage from the list. Emails are checked, duplicates are refused, every contact gets a unique ID (`CON000001`, never reused, even after a contact is deleted), and text such as phone numbers (`+1 555 0100`) is stored exactly as typed.
 - **Import contacts**: from a CSV file, pasted CSV text or another sheet of the spreadsheet. MailMingle recognises common column names (including Google Contacts' "Google CSV" export and Outlook exports), lets you change how columns are matched, shows the first contacts and how many are new, already in your CRM or have problems (with row numbers), and skips contacts whose email you already have. Comma, semicolon and tab separators and quoted fields are handled.
 - **Pipeline**: stages Lead, Contacted, Proposal Sent, Negotiating, Closed Won and Closed Lost. The sidebar shows the number of contacts and value per stage, the open pipeline value (open deals only) and the won value; the **Sales Pipeline** sheet shows a board with one column per stage, rebuilt whenever contacts change.
 - **Follow-up emails**: write an email or start from a template, preview it as the contact will receive it, and send it from your account. Merge fields `{{FIRST_NAME}}`, `{{LAST_NAME}}`, `{{CONTACT_NAME}}`, `{{COMPANY_NAME}}`, `{{EMAIL}}`, `{{PHONE}}`, `{{STAGE}}`, `{{DEAL_VALUE}}`, `{{NEXT_ACTION}}`, `{{LEAD_SOURCE}}`, `{{YOUR_NAME}}` and `{{YOUR_COMPANY}}` are filled in; add a fallback for empty values with a bar: `{{FIRST_NAME|there}}`. Unknown merge fields are refused instead of being sent as typed.
@@ -19,7 +18,7 @@ Repository: https://github.com/Primus-Izzy/MailMingle · Website: https://primus
 - **Reminders**: plan follow-ups for a contact and date in a **Follow-up Reminders** sheet; the sidebar lists them soonest first with overdue and due-today flags, and **Done** completes them. Optionally get a daily email listing the reminders that are due.
 - **Settings**: your name (sender name and `{{YOUR_NAME}}`), your company (`{{YOUR_COMPANY}}`) and the currency.
 
-The Gmail import is the only feature that needs the restricted Gmail permission (see Permissions). Contacts can also be brought in without Gmail: export them from Google Contacts (Export > Google CSV) and use **Import Contacts**.
+MailMingle does not read your Gmail mailbox. To bring your Gmail contacts in, export them from Google Contacts (contacts.google.com: **Export > Google CSV**) and use **Import Contacts**. Version 1.2.0 removed the earlier "Import Gmail Threads" feature so that the add-on no longer needs full Gmail access.
 
 ## Install
 
@@ -51,8 +50,8 @@ The Gmail import is the only feature that needs the restricted Gmail permission 
 
 1. **Extensions > MailMingle > Setup CRM System** creates the CRM Contacts, Email Templates, Follow-up Reminders and Sales Pipeline sheets. Sheets that already exist are kept as they are, so running it again is safe. (The sidebar offers the same button when MailMingle is not set up yet.)
 2. Open **Extensions > MailMingle > Open MailMingle**, go to **Settings** and enter your name (and company). Templates sign with `{{YOUR_NAME}}`, and MailMingle will not send an email that needs it until it is set.
-3. **Extensions > MailMingle > Import Gmail Threads**: in Gmail, create a label named `CRM` and put it on the conversations whose senders should become contacts; then run the menu item and confirm. MailMingle reports how many new contacts were added and how many senders were already in the CRM.
-   Or **Extensions > MailMingle > Import Contacts**: choose a CSV file, paste CSV text or pick another sheet, click **Preview**, check the column matching and the first contacts, then click **Import**. Or add contacts one by one with **+ Add contact**.
+3. Bring in contacts. To import your Gmail contacts, open Google Contacts (contacts.google.com), choose **Export > Google CSV**, and save the file.
+   Then **Extensions > MailMingle > Import Contacts**: choose the CSV file, paste CSV text or pick another sheet, click **Preview**, check the column matching and the first contacts, then click **Import**. Or add contacts one by one with **+ Add contact**.
 4. In the **Contacts** tab, click a contact's name to edit it, or change its stage with the menu under it.
 5. **Extensions > MailMingle > Send Follow-up** opens the **Email** tab. Choose one contact or **Every contact in a stage (mail merge)**, pick a template or write your own subject and message, click **Preview**, then **Send**. Results are listed in the Email Log sheet.
 6. In the **Reminders** tab, add a reminder (optionally for a contact), mark reminders **Done**, and turn on **Email me due reminders each morning** if you want a daily email of the ones that are due.
@@ -66,14 +65,13 @@ Emails count against your account's daily Apps Script email quota (about 100 rec
 |---|---|
 | `https://www.googleapis.com/auth/spreadsheets.currentonly` | Read and write the CRM Contacts, Sales Pipeline, Email Templates, Follow-up Reminders and Email Log sheets of the spreadsheet where you use the add-on, and read another sheet of it when you import contacts from that sheet. No other spreadsheet is accessed. |
 | `https://www.googleapis.com/auth/script.container.ui` | Show the MailMingle menu, sidebar and dialogs inside Google Sheets. |
-| `https://mail.google.com/` | **Restricted scope.** Needed only by **Import Gmail Threads**, which finds the Gmail label `CRM` and reads the sender, date and subject of the messages in its threads (Apps Script's `GmailApp` can read labels and threads only with this full-Gmail scope). MailMingle never sends, deletes, labels or changes mail with it. A public Marketplace listing with this scope needs Google's verification and an annual third-party security assessment. |
 | `https://www.googleapis.com/auth/script.send_mail` | Send the follow-up emails you write to your contacts, and the daily reminder email to you, from your account (with `MailApp`). |
 | `https://www.googleapis.com/auth/script.scriptapp` | Create and remove the daily trigger that sends the reminder email while you have it turned on. |
 | `https://www.googleapis.com/auth/userinfo.email` | Send the daily reminder email to your own address. |
 
 ## Privacy
 
-Your data stays in your Google account: contacts, templates, reminders and the email log are stored in your spreadsheet, and settings in the spreadsheet's document properties. CSV files you import are read in your browser and sent only to the add-on's own Apps Script code, which writes the contacts into your spreadsheet. Emails are sent through Google's Apps Script mail service from your account, only to the contacts you choose (and the daily reminder email only to you). MailMingle reads your Gmail only when you run **Import Gmail Threads**, and then only the threads with your `CRM` label: it copies the sender's name and address, the date of the latest message, the thread subject and the thread ID into your spreadsheet and keeps nothing else. It calls no external services, loads no third-party scripts, fonts or trackers, and collects no analytics.
+Your data stays in your Google account: contacts, templates, reminders and the email log are stored in your spreadsheet, and settings in the spreadsheet's document properties. CSV files you import are read in your browser and sent only to the add-on's own Apps Script code, which writes the contacts into your spreadsheet. Emails are sent through Google's Apps Script mail service from your account, only to the contacts you choose (and the daily reminder email only to you). MailMingle never reads your Gmail mailbox. It calls no external services, loads no third-party scripts, fonts or trackers, and collects no analytics.
 
 ## Development
 

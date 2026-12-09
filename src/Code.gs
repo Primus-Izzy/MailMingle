@@ -1,5 +1,5 @@
 /**
- * MailMingle - A Google Sheets CRM add-on for Gmail integration
+ * MailMingle - A Google Sheets CRM add-on for contacts, pipeline and follow-up emails
  * Author: Isreal Oyarinde
  */
 
@@ -10,7 +10,6 @@ const CONFIG = {
   TEMPLATES_SHEET: 'Email Templates',
   REMINDERS_SHEET: 'Follow-up Reminders',
   EMAIL_LOG_SHEET: 'Email Log',
-  CRM_LABEL: 'CRM',
   PIPELINE_STAGES: ['Lead', 'Contacted', 'Proposal Sent', 'Negotiating', 'Closed Won', 'Closed Lost'],
   SETTINGS_KEY: 'MM_settings',
   DIGEST_HANDLER: 'sendReminderDigest',
@@ -18,16 +17,13 @@ const CONFIG = {
   MAX_IMPORT_CHARS: 2000000,
   MAX_BULK_PER_RUN: 100,
   BULK_TIME_LIMIT_MS: 270000,
-  GMAIL_PAGE_SIZE: 100,
-  MAX_GMAIL_THREADS: 500,
-  GMAIL_TIME_LIMIT_MS: 240000,
 };
 
-const VERSION = '1.1.0';
+const VERSION = '1.2.0';
 const SIDEBAR_TABS = ['pipeline', 'contacts', 'email', 'reminders', 'settings'];
 const EMAIL_PATTERN = /^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/;
 
-/** Contacts sheet columns (the same names and order as version 1.0; Thread ID is filled by the Gmail import). */
+/** Contacts sheet columns (the same names and order as version 1.0; Thread ID is only kept for sheets from older versions). */
 const CONTACT_COLUMNS = [
   { key: 'id', header: 'Contact ID', width: 95 },
   { key: 'name', header: 'Name', width: 150 },
@@ -137,7 +133,6 @@ function onOpen(e) {
     .addItem('Open MailMingle', 'openSidebar')
     .addSeparator()
     .addItem('Import Contacts', 'showImportContacts')
-    .addItem('Import Gmail Threads', 'importGmailThreadsFromMenu')
     .addItem('Update Pipeline Board', 'updatePipeline')
     .addItem('Send Follow-up', 'sendFollowUp')
     .addSeparator()
@@ -184,12 +179,12 @@ function showHelp() {
       '',
       '1. Setup CRM System creates the CRM Contacts, Sales Pipeline, Email Templates and Follow-up Reminders sheets (existing sheets are kept as they are).',
       '2. Import Contacts reads a CSV file (for example exported from Google Contacts or another CRM) or another sheet, matches its columns and skips contacts you already have.',
-      '   Import Gmail Threads adds the people who wrote to you in Gmail threads you labelled "' + CONFIG.CRM_LABEL + '" as new contacts (existing contacts are never overwritten).',
+      '   To bring in your Gmail contacts: in Google Contacts (contacts.google.com) choose Export > Google CSV, then use Import Contacts with that file.',
       '3. In the sidebar, add and edit contacts and move them through the stages: Lead, Contacted, Proposal Sent, Negotiating, Closed Won, Closed Lost.',
       '4. Send Follow-up: write an email or start from a template, to one contact or to every contact in a stage (mail merge). Merge fields such as {{FIRST_NAME}} are filled in for each contact; write {{FIRST_NAME|there}} for a fallback.',
       '5. Reminders: plan follow-ups and optionally get a daily email of the ones that are due.',
       '',
-      'Emails are sent from your Google account and count against its daily email quota. Only the Gmail import reads your mailbox, and only when you run it.',
+      'Emails are sent from your Google account and count against its daily email quota. MailMingle never reads your mailbox.',
     ].join('\n'),
     ui.ButtonSet.OK
   );
@@ -231,7 +226,7 @@ function setupCRMSystem() {
     ui.alert(
       'Setup Complete',
       (result.created.length ? 'Created: ' + result.created.join(', ') + '.' : 'All MailMingle sheets were already there; nothing was changed.') +
-        '\n\nNext steps:\n1. Add contacts in the sidebar, use Import Contacts, or label Gmail threads "' + CONFIG.CRM_LABEL + '" and use Import Gmail Threads.\n2. Set your name in the sidebar\'s Settings tab (used for {{YOUR_NAME}} in emails).\n3. Open MailMingle to manage your pipeline and send follow-ups.',
+        '\n\nNext steps:\n1. Add contacts in the sidebar, use Import Contacts (a CSV file, for example Google Contacts > Export > Google CSV).\n2. Set your name in the sidebar\'s Settings tab (used for {{YOUR_NAME}} in emails).\n3. Open MailMingle to manage your pipeline and send follow-ups.',
       ui.ButtonSet.OK
     );
     return result;
@@ -650,185 +645,6 @@ function parseImportNumber_(text) {
   if (/^-?\d{1,3}(\.\d{3})+(,\d+)?$/.test(clean)) return Number(clean.replace(/\./g, '').replace(',', '.'));
   if (/^-?\d+,\d{1,2}$/.test(clean)) return Number(clean.replace(',', '.'));
   return /^-?\d+(\.\d+)?$/.test(clean) ? Number(clean) : NaN;
-}
-
-// ---------------------------------------------------------------------------
-// Gmail import
-// ---------------------------------------------------------------------------
-
-/**
- * Menu entry: confirms, then runs the Gmail import and reports the real result
- */
-function importGmailThreadsFromMenu() {
-  const ui = SpreadsheetApp.getUi();
-
-  const answer = ui.alert('Import Gmail Threads',
-    `This searches Gmail for threads labelled "${CONFIG.CRM_LABEL}" and adds the ` +
-    'people who wrote to you as new contacts.\n\n' +
-    'Existing contacts are never overwritten. Continue?',
-    ui.ButtonSet.YES_NO);
-
-  if (answer !== ui.Button.YES) {
-    return { success: false, message: 'Import cancelled' };
-  }
-
-  const result = importGmailThreads();
-
-  if (result.success) {
-    ui.alert('Import Complete', result.message, ui.ButtonSet.OK);
-  } else {
-    ui.alert('Import Error', result.error || 'Import failed.', ui.ButtonSet.OK);
-  }
-
-  return result;
-}
-
-/**
- * Imports contacts from Gmail threads carrying the CRM label.
- * Reads Gmail for real; only senders not already in the sheet are added, each once, with the date
- * and subject of their most recent labelled message.
- * @return {{success: boolean, imported: number, skipped: number, threadsScanned: number, truncated: boolean, message: string}|{success: boolean, error: string}}
- */
-function importGmailThreads() {
-  try {
-    return withDocumentLock_(importGmailThreadsLocked_);
-  } catch (error) {
-    return { success: false, error: error && error.message ? error.message : String(error) };
-  }
-}
-
-function importGmailThreadsLocked_() {
-  const label = GmailApp.getUserLabelByName(CONFIG.CRM_LABEL);
-  if (!label) {
-    return {
-      success: false,
-      error: `No Gmail label named "${CONFIG.CRM_LABEL}" was found. ` +
-             'Create it in Gmail and apply it to the conversations you want to import.'
-    };
-  }
-
-  const own = ownAddresses_();
-  const tz = getTimeZone_();
-  const started = Date.now();
-  const senders = {};
-  const order = [];
-  let scanned = 0;
-  let truncated = false;
-
-  for (let start = 0; start < CONFIG.MAX_GMAIL_THREADS; start += CONFIG.GMAIL_PAGE_SIZE) {
-    const threads = label.getThreads(start, CONFIG.GMAIL_PAGE_SIZE);
-    if (threads.length === 0) break;
-    const conversations = GmailApp.getMessagesForThreads(threads);
-    threads.forEach((thread, t) => {
-      const subject = thread.getFirstMessageSubject();
-      const threadId = thread.getId();
-      conversations[t].forEach(message => {
-        const sender = parseSender_(message.getFrom());
-        if (!EMAIL_PATTERN.test(sender.email) || own[sender.email]) return;
-        const date = message.getDate();
-        const entry = senders[sender.email];
-        if (!entry) {
-          senders[sender.email] = { name: sender.name, email: sender.email, date, subject, threadId };
-          order.push(sender.email);
-        } else if (date.getTime() >= entry.date.getTime()) {
-          entry.date = date;
-          entry.subject = subject;
-          entry.threadId = threadId;
-          if (sender.name) entry.name = sender.name;
-        }
-      });
-    });
-    scanned += threads.length;
-    if (threads.length < CONFIG.GMAIL_PAGE_SIZE) break;
-    if (Date.now() - started > CONFIG.GMAIL_TIME_LIMIT_MS || start + CONFIG.GMAIL_PAGE_SIZE >= CONFIG.MAX_GMAIL_THREADS) {
-      truncated = label.getThreads(start + CONFIG.GMAIL_PAGE_SIZE, 1).length > 0;
-      break;
-    }
-  }
-
-  if (!SpreadsheetApp.getActiveSpreadsheet().getSheetByName(CONFIG.CONTACTS_SHEET)) setupSheets_();
-  const table = readContacts_();
-  const known = {};
-  table.contacts.forEach(contact => {
-    if (contact.email) known[contact.email.toLowerCase()] = true;
-  });
-  const fresh = order.filter(email => !known[email]);
-  const skipped = order.length - fresh.length;
-
-  if (fresh.length > 0) {
-    const settings = readSettings_();
-    const ids = reserveRecordIds_('CON', CONFIG.CONTACTS_SHEET, 'Contact ID', 6, fresh.length);
-    const today = dayDate_(todayDay_());
-    const rows = fresh.map((email, index) => {
-      const entry = senders[email];
-      return mapRow_(table.cols, {
-        id: ids[index],
-        name: cleanText_(entry.name || entry.email, 150),
-        email: entry.email,
-        company: companyFromEmail_(entry.email),
-        stage: CONFIG.PIPELINE_STAGES[0],
-        lastContact: dayDate_(Utilities.formatDate(entry.date, tz, 'yyyy-MM-dd')),
-        lastSubject: cleanText_(entry.subject, 250),
-        threadId: entry.threadId,
-        source: 'Gmail',
-        created: today,
-      });
-    });
-    appendRows_(table, rows, CONTACT_COLUMNS, settings);
-    rebuildPipelineBoard_();
-  }
-
-  return {
-    success: true,
-    imported: fresh.length,
-    skipped: skipped,
-    threadsScanned: scanned,
-    truncated: truncated,
-    message: `${fresh.length} new contact(s) imported from ${scanned} labelled thread(s).` +
-      (skipped ? ` ${skipped} sender(s) were already in the CRM.` : '') +
-      (truncated ? ` Only the ${CONFIG.MAX_GMAIL_THREADS} most recent labelled threads were read; remove the label from old threads you no longer need and import again.` : '')
-  };
-}
-
-/** The address(es) of the person running the add-on, so their own messages are not imported as contacts. */
-function ownAddresses_() {
-  const own = {};
-  const add = address => {
-    const clean = String(address || '').trim().toLowerCase();
-    if (clean) own[clean] = true;
-  };
-  add(currentUserEmail_());
-  try {
-    GmailApp.getAliases().forEach(add);
-  } catch (error) {
-    // Aliases are optional.
-  }
-  return own;
-}
-
-/**
- * Splits a Gmail "From" header into display name and address. The name may be quoted and may itself
- * contain escaped quotes (Ana \"The Boss\" Silva <ana@acme.example>).
- */
-function parseSender_(from) {
-  const text = String(from || '').trim();
-  const match = /^(.*?)<([^<>]+)>\s*$/.exec(text);
-
-  if (match) {
-    const name = match[1].trim().replace(/^"([\s\S]*)"$/, '$1').replace(/\\(.)/g, '$1').trim();
-    return { name: name, email: match[2].trim().toLowerCase() };
-  }
-  return { name: '', email: text.toLowerCase() };
-}
-
-/**
- * Best-effort company guess from an address domain (blank for free mail hosts)
- */
-function companyFromEmail_(email) {
-  const domain = String(email).split('@')[1] || '';
-  const generic = ['gmail.com', 'googlemail.com', 'yahoo.com', 'outlook.com', 'hotmail.com', 'live.com', 'icloud.com', 'aol.com', 'proton.me', 'protonmail.com'];
-  if (!domain || generic.indexOf(domain) !== -1) return '';
-  return domain;
 }
 
 // ---------------------------------------------------------------------------

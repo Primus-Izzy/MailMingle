@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.2.0 - 2026-12-09
+
+### Removed
+
+- **Import Gmail Threads** (the menu item, the "Gmail threads with a label" choice in the sidebar's Import panel and everything behind them). MailMingle no longer reads your Gmail, so it no longer asks for full access to your Gmail account (`https://mail.google.com/`). Contacts you already imported keep working and stay in your sheet.
+
+### Changed
+
+- To bring your Gmail contacts in, open Google Contacts (contacts.google.com), choose Export > Google CSV and use Import Contacts with that file. The Help dialog, the setup message, the Import panel, the README and the Marketplace listing say so.
+- The add-on now asks only for permissions it needs to work with your spreadsheet and send your follow-up emails and reminders.
+- Settings or properties the old Gmail import left behind (such as the label name) are ignored; nothing is deleted.
+- The Thread ID column stays in the contacts sheet so existing data is kept, but nothing fills it any more.
+
 ## 1.1.0 - 2026-12-08
 
 ### Fixed

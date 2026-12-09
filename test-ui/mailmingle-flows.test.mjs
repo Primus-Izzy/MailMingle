@@ -2,7 +2,7 @@
 // empty spreadsheet): set up, import contacts from pasted CSV, add and edit contacts, change
 // stages, set the sender name, send a follow-up to one contact and a mail merge to a stage, save a
 // template, add and complete reminders, turn on the daily reminder email, read the pipeline and
-// import contacts from labelled Gmail threads (a fake mailbox stands in for GmailApp).
+// import a Google Contacts CSV export (no Gmail access).
 // google.script.run is wired to the real server code running in tools/gas-mock.
 //
 // Requires Playwright with Chromium: npx playwright install chromium
@@ -193,40 +193,21 @@ test('setup, import, contacts, follow-ups, mail merge, templates, reminders and 
     await click('#stage-list .line[data-stage="Proposal Sent"]');
     assert.equal(await page.locator('#contactsContainer .contact-item').count(), 1);
 
-    // Gmail import from the import panel: a new sender is added, a known one skipped, markup stays text.
-    rt.eval(`(function () {
-      var threads = [
-        { id: 'thr-1', subject: 'Quote request', messages: [{ from: 'Dana Wu <dana@wu-design.example>', date: '2026-03-04T09:00:00Z' }] },
-        { id: 'thr-2', subject: 'Re: proposal', messages: [{ from: 'Ana Silva <ana@acme.example>', date: '2026-03-05T09:00:00Z' }] },
-        { id: 'thr-3', subject: '<b>bold</b> subject', messages: [{ from: '"<img src=x onerror=alert(2)>" <eve@x.example>', date: '2026-03-06T09:00:00Z' }] },
-      ];
-      var label = { getThreads: function (start, max) { return threads.slice(start, start + max).map(function (t) { return { getId: function () { return t.id; }, getFirstMessageSubject: function () { return t.subject; }, getMessages: function () { return t.messages.map(function (m) { return { getFrom: function () { return m.from; }, getDate: function () { return new Date(m.date); } }; }); } }; }); } };
-      globalThis.GmailApp = {
-        getUserLabelByName: function (name) { return name === 'CRM' ? label : null; },
-        getMessagesForThreads: function (list) { return list.map(function (t) { return t.getMessages(); }); },
-        getAliases: function () { return []; },
-      };
-    })()`);
+    // Gmail contacts arrive through a Google Contacts CSV export; there is no Gmail import any more.
     await click('[data-tab="contacts"]');
     await click('#contacts-tab .btn-row button:has-text("Import")');
-    await page.selectOption('#import-source', 'gmail');
-    assert.ok(await page.isVisible('#import-gmail-btn'));
-    assert.ok(await page.isHidden('#import-preview-btn'), 'Gmail needs no column preview');
-    await click('#import-gmail-btn');
-    const gmailRows = rowsOf(rt, 'CRM Contacts');
-    assert.equal(gmailRows.length, 6);
-    const dana = gmailRows.find(r => r.Email === 'dana@wu-design.example');
-    assert.deepEqual([dana.Name, dana['Lead Source'], dana['Thread ID'], dana['Last Email Subject'], dana.Company], ['Dana Wu', 'Gmail', 'thr-1', 'Quote request', 'wu-design.example']);
-    await page.selectOption('#contact-stage-filter', '');
-    assert.equal(await page.locator('#contactsContainer .contact-item').count(), 6);
-    assert.equal(await page.locator('#contactsContainer img, #contactsContainer b').count(), 0, 'names from Gmail are shown as text');
-    assert.ok(await page.isHidden('#import-panel'));
-    // Running it again finds nothing new and says so.
-    await click('#contacts-tab .btn-row button:has-text("Import")');
-    await page.selectOption('#import-source', 'gmail');
-    await click('#import-gmail-btn');
-    assert.match(await page.textContent('#status-message'), /0 new contact\(s\) imported from 3 labelled thread\(s\)\. 3 sender\(s\) were already in the CRM\./);
-    assert.equal(rowsOf(rt, 'CRM Contacts').length, 6);
+    assert.equal(await page.locator('#import-source option').count(), 3, 'file, pasted text and sheet only');
+    assert.equal(await page.locator('#import-source option[value="gmail"]').count(), 0);
+    assert.equal(await page.locator('#import-gmail-btn').count(), 0);
+    assert.match(await page.textContent('#import-csv-hint'), /contacts\.google\.com.*Export > Google CSV/);
+    await page.selectOption('#import-source', 'paste');
+    await page.fill('#import-text', 'First Name,Last Name,Organization Name,E-mail 1 - Label,E-mail 1 - Value,Phone 1 - Value\nDana,Wu,Wu Design,Work,dana@wu-design.example,+1 555 0199');
+    await click('#import-preview-btn');
+    await click('#import-btn');
+    const googleRows = rowsOf(rt, 'CRM Contacts');
+    assert.equal(googleRows.length, 5);
+    const dana = googleRows.find(r => r.Email === 'dana@wu-design.example');
+    assert.deepEqual([dana.Name, dana.Company, dana.Phone], ['Dana Wu', 'Wu Design', '+1 555 0199']);
 
     assert.deepEqual(errors, []);
   } finally {

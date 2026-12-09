@@ -136,17 +136,12 @@
                         <option value="file">A CSV file</option>
                         <option value="paste">Pasted CSV text</option>
                         <option value="sheet">Another sheet in this spreadsheet</option>
-                        <option value="gmail">Gmail threads with a label</option>
                     </select>
                 </div>
                 <div class="form-group" id="import-file-group"><input type="file" id="import-file" aria-label="CSV file to import" accept=".csv,.txt,text/csv"></div>
                 <div class="form-group hidden" id="import-paste-group"><textarea id="import-text" rows="5" placeholder="Name,Email,Company&#10;Ana Silva,ana@acme.example,Acme"></textarea></div>
                 <div class="form-group hidden" id="import-sheet-group"><select id="import-sheet" aria-label="Sheet to import from"></select></div>
-                <div class="form-group hidden" id="import-gmail-group">
-                    <p class="hint">Reads the Gmail threads you labelled &quot;CRM&quot; and adds the people who wrote to you as new contacts, with the date and subject of their latest message. Contacts already in your CRM are never changed. This is the only feature that reads your mailbox, and it runs only when you click the button.</p>
-                    <button type="button" class="btn btn-full" id="import-gmail-btn" onclick="runGmailImport()">Import from Gmail</button>
-                </div>
-                <p class="hint" id="import-csv-hint">For Google Contacts, use Export > Google CSV. The first row must hold the column names. Contacts whose email is already in your CRM are skipped.</p>
+                <p class="hint" id="import-csv-hint">To bring in your Gmail contacts, open Google Contacts (contacts.google.com), choose Export > Google CSV and import that file here. The first row must hold the column names. Contacts whose email is already in your CRM are skipped.</p>
                 <div class="btn-row">
                     <button type="button" class="btn btn-secondary" id="import-preview-btn" onclick="previewImport()">Preview</button>
                     <button type="button" class="btn btn-secondary" onclick="closeImport()">Close</button>
@@ -532,9 +527,6 @@
             el('import-file-group').classList.toggle('hidden', source !== 'file');
             el('import-paste-group').classList.toggle('hidden', source !== 'paste');
             el('import-sheet-group').classList.toggle('hidden', source !== 'sheet');
-            el('import-gmail-group').classList.toggle('hidden', source !== 'gmail');
-            el('import-preview-btn').classList.toggle('hidden', source === 'gmail');
-            el('import-csv-hint').classList.toggle('hidden', source === 'gmail');
             el('import-preview').classList.add('hidden');
         }
 
@@ -606,26 +598,6 @@
                 if (select.value !== '') mapping[select.getAttribute('data-field')] = Number(select.value);
             });
             return mapping;
-        }
-
-        function runGmailImport() {
-            setBusy('import-gmail-btn', true);
-            google.script.run
-                .withSuccessHandler(function (result) {
-                    setBusy('import-gmail-btn', false);
-                    if (!result.success) {
-                        showMessage(result.error || result.message || 'The Gmail import failed.', 'error');
-                        return;
-                    }
-                    showMessage(result.message, result.imported ? 'success' : 'info');
-                    closeImport();
-                    state.setupDone = true;
-                    el('setup-banner').classList.add('hidden');
-                    loadContacts();
-                    loadPipelineStats();
-                })
-                .withFailureHandler(failureHandler('import-gmail-btn'))
-                .importGmailThreads();
         }
 
         function runImport() {
